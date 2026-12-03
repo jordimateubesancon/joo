@@ -1,0 +1,117 @@
+:root {
+  --fons: #faf8f5;
+  --text: #222;
+  --suau: #6b6b6b;
+  --accent: #b5562e;
+  --vora: #ddd6cc;
+  --avis: #fff3df;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 18px;
+  color: var(--text);
+  background: var(--fons);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2 { margin: 0.5em 0; }
+h2 { font-size: 1.2rem; }
+
+button, .boto, input, select, textarea { font: inherit; }
+button, .boto {
+  min-height: 48px;
+  padding: 0.5em 1em;
+  border: 1px solid var(--vora);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+}
+button:disabled { opacity: 0.45; cursor: default; }
+button.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.gran { width: 100%; min-height: 64px; font-size: 1.2rem; margin-top: 1em; }
+button.discret { background: none; border-color: transparent; color: var(--suau); }
+button.actiu { border-color: var(--accent); color: var(--accent); }
+
+input, select, textarea {
+  width: 100%;
+  padding: 0.6em;
+  border: 1px solid var(--vora);
+  border-radius: 8px;
+  background: #fff;
+}
+label { display: block; margin: 0.8em 0; }
+label > input, label > select, label > textarea { margin-top: 0.3em; }
+
+.centrat { min-height: 100dvh; display: grid; place-content: center; padding: 1em; text-align: center; gap: 0.5em; }
+.formulari { max-width: 28rem; margin: 0 auto; text-align: left; }
+.error { color: #a00; }
+.ajuda { color: var(--suau); font-size: 0.9rem; }
+.nota { display: block; margin: 0.2em 0 0; color: #8a4b00; font-size: 0.9rem; }
+.avis { background: var(--avis); padding: 0.8em 1em; border-radius: 10px; margin-bottom: 1em; }
+.avis p { margin: 0 0 0.5em; }
+.botons-fila { display: flex; gap: 0.5em; flex-wrap: wrap; }
+.titol-fila { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
+
+/* Pàgines de l'acompanyant */
+.pagina { max-width: 60rem; margin: 0 auto; padding: 0 1em 2em; }
+.capcalera {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5em;
+  padding: 0.8em 0; border-bottom: 1px solid var(--vora); margin-bottom: 1em;
+}
+.capcalera nav { display: flex; gap: 0.4em; }
+
+.llista-portes { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5em; }
+.llista-portes li {
+  display: flex; justify-content: space-between; align-items: center; gap: 1em;
+  background: #fff; border: 1px solid var(--vora); border-radius: 10px; padding: 0.6em 0.8em;
+}
+.preparacio .llista-portes li { padding: 0; }
+.preparacio .llista-portes li.triada { border-color: var(--accent); }
+button.porta {
+  width: 100%; display: flex; align-items: center; gap: 0.8em; text-align: left;
+  border: none; background: none; padding: 0.8em;
+}
+button.porta .num {
+  flex: none; width: 2em; height: 2em; border-radius: 50%; display: grid; place-content: center;
+  border: 2px solid var(--vora); font-weight: bold; color: var(--accent);
+}
+.triada button.porta .num { border-color: var(--accent); }
+
+.editor-porta {
+  position: sticky; top: 0; z-index: 1; background: var(--fons);
+  padding-bottom: 0.8em; border-bottom: 1px solid var(--vora);
+}
+
+.graella { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+.graella .foto { position: relative; padding: 0; border: 3px solid transparent; aspect-ratio: 1; overflow: hidden; min-height: 0; }
+.graella .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.graella .foto.triada { border-color: var(--accent); }
+.graella .num {
+  position: absolute; top: 4px; left: 4px; background: var(--accent); color: #fff;
+  border-radius: 50%; width: 1.6em; height: 1.6em; display: grid; place-content: center; font-weight: bold;
+}
+
+/* Conversa: pantalla compartida */
+.conversa {
+  position: fixed; inset: 0; background: #000;
+  display: flex; align-items: center; justify-content: center;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.foto-gran { width: 100%; height: 100%; object-fit: contain; animation: apareix 0.6s ease; }
+@keyframes apareix { from { opacity: 0; } to { opacity: 1; } }
+
+.botons-conversa {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; gap: 1em; justify-content: center;
+  padding: 1em max(1em, env(safe-area-inset-right)) max(1em, env(safe-area-inset-bottom)) max(1em, env(safe-area-inset-left));
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+}
+.botons-conversa button {
+  flex: 1; max-width: 18rem; min-height: 72px; font-size: 1.3rem;
+  background: rgba(255, 255, 255, 0.88); border: none; border-radius: 16px;
+}
+.acaba {
+  position: absolute; top: max(0.5em, env(safe-area-inset-top)); right: max(0.5em, env(safe-area-inset-right));
+  width: 52px; height: 52px; min-height: 0; padding: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25); border: none; color: #fff; font-size: 1.6rem;
+}
