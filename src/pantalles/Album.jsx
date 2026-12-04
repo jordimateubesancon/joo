@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { TIPUS_PORTA, amaga, carregaFotos, carregaPortes, desaPorta, pujaFoto } from '../api'
+import { nFotos } from '../text'
 
 const MAX_FOTOS_PORTA = 10
 
@@ -121,7 +122,7 @@ export default function Album({ jo }) {
             {portes.map((p) => (
               <li key={p.id}>
                 <div>
-                  <strong>{p.nom}</strong> <span className="ajuda">· {p.tipus} · {p.fotoIds.length} fotos</span>
+                  <strong>{p.nom}</strong> <span className="ajuda">· {p.tipus} · {nFotos(p.fotoIds.length)}</span>
                   {p.atributs.nota && <p className="nota">⚠ {p.atributs.nota}</p>}
                 </div>
                 <div className="botons-fila">
@@ -156,14 +157,19 @@ export default function Album({ jo }) {
         )}
         <div className="graella">
           {fotos.map((f) => {
-            const ordre = editant ? editant.fotoIds.indexOf(f.id) : -1
+            if (!editant)
+              // Fora de l'editor, tocar la foto no fa res: s'amaga només amb el botó explícit
+              return (
+                <div key={f.id} className="foto">
+                  <img src={f.urlMin} alt="" loading="lazy" />
+                  <button className="amaga-foto" onClick={() => amagaFoto(f.id)}>
+                    Amaga
+                  </button>
+                </div>
+              )
+            const ordre = editant.fotoIds.indexOf(f.id)
             return (
-              <button
-                key={f.id}
-                className={`foto ${ordre >= 0 ? 'triada' : ''}`}
-                onClick={() => (editant ? triaFoto(f.id) : amagaFoto(f.id))}
-                title={editant ? 'Tria' : 'Amaga'}
-              >
+              <button key={f.id} className={`foto ${ordre >= 0 ? 'triada' : ''}`} onClick={() => triaFoto(f.id)}>
                 <img src={f.urlMin} alt="" loading="lazy" />
                 {ordre >= 0 && <span className="num">{ordre + 1}</span>}
               </button>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { carregaFotos, carregaPortes, conversesPendents, iniciaConversa, urls } from '../api'
+import { nFotos } from '../text'
 
 const MAX_PORTES = 3
 
@@ -90,7 +91,7 @@ export default function Preparacio({ jo, enComencar, enCompletar }) {
                 <span className="num">{ordre >= 0 ? ordre + 1 : ''}</span>
                 <span>
                   <strong>{p.nom}</strong>{' '}
-                  <span className="ajuda">· {buida ? 'sense fotos' : `${p.fotoIds.length} fotos`}</span>
+                  <span className="ajuda">· {nFotos(p.fotoIds.length)}</span>
                   {p.atributs.nota && <span className="nota">⚠ {p.atributs.nota}</span>}
                 </span>
               </button>

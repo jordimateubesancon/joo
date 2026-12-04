@@ -54,9 +54,14 @@ export default function Conversa({ conversa, portes, enAcabar }) {
           <button onClick={() => setAcabant(false)}>Continuem</button>
         </div>
       ) : (
+        // Els botons no es mouen mai de lloc; si no tenen res a fer, queden apagats
         <div className="botons-conversa">
-          {porta.fotos.length > 1 && <button onClick={apunta}>apunta</button>}
-          {portes.length > 1 && <button onClick={altraPorta}>una altra porta</button>}
+          <button onClick={apunta} disabled={porta.fotos.length < 2}>
+            apunta
+          </button>
+          <button onClick={altraPorta} disabled={portes.length < 2}>
+            una altra porta
+          </button>
         </div>
       )}
     </div>

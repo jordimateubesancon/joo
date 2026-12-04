@@ -157,12 +157,16 @@ export async function iniciaConversa(joId, presents) {
   ).id
 }
 
+// Els esdeveniments s'envien un darrere l'altre (en cua) perquè arribin en l'ordre en què passen.
+let cuaAnotacions = Promise.resolve()
+
 /** Registre automàtic. No bloqueja la pantalla: si falla, només ho diu a la consola. */
 export function anota(conversa, tipus, objecte = null, dades = {}) {
-  supabase
-    .from('esdeveniments')
-    .insert({ conversa, tipus, objecte, dades })
-    .then(({ error }) => error && console.error('No s\'ha pogut anotar', tipus, error))
+  cuaAnotacions = cuaAnotacions.then(async () => {
+    const { error } = await supabase.from('esdeveniments').insert({ conversa, tipus, objecte, dades })
+    if (error) console.error('No s\'ha pogut anotar', tipus, error)
+  })
+  return cuaAnotacions
 }
 
 export async function tancaConversa(id) {
