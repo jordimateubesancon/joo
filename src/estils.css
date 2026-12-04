@@ -120,3 +120,13 @@ button.porta .num {
   width: 52px; height: 52px; min-height: 0; padding: 0; border-radius: 50%;
   background: rgba(255, 255, 255, 0.25); border: none; color: #fff; font-size: 1.6rem;
 }
+
+/* Eliminar fotos */
+button.perill { background: #a3261b; border-color: #a3261b; color: #fff; }
+.graella .foto.perill { border-color: #a3261b; }
+.graella .foto.perill .num { background: #a3261b; }
+.graella .foto:disabled { opacity: 0.4; }
+.graella .etiqueta {
+  position: absolute; left: 4px; bottom: 4px; padding: 0.1em 0.4em; border-radius: 6px;
+  font-size: 0.75rem; background: rgba(255, 255, 255, 0.9); color: var(--suau);
+}

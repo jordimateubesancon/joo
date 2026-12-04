@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { TIPUS_PORTA, amaga, carregaFotos, carregaPortes, desaPorta, pujaFoto } from '../api'
+import { TIPUS_PORTA, amaga, carregaFotos, carregaPortes, desaPorta, eliminaFotos, pujaFoto } from '../api'
 import { nFotos } from '../text'
 
 const MAX_FOTOS_PORTA = 10
@@ -9,7 +9,11 @@ export default function Album({ jo }) {
   const [portes, setPortes] = useState([])
   const [editant, setEditant] = useState(null) // { id?, nom, tipus, nota, atributs, fotoIds }
   const [pujant, setPujant] = useState(null) // { fet, total, errors }
+  const [eliminant, setEliminant] = useState(null) // ids de les fotos triades per eliminar
   const [error, setError] = useState(null)
+
+  // Una foto que és en alguna porta no es pot eliminar (només amagar)
+  const enPorta = new Set(portes.flatMap((p) => p.fotoIds))
 
   const carrega = useCallback(async () => {
     try {
@@ -56,6 +60,23 @@ export default function Album({ jo }) {
   async function amagaFoto(id) {
     if (!confirm('Vols amagar aquesta foto? No s\'esborra, però deixarà de sortir.')) return
     await amaga(id).catch(setError)
+    carrega()
+  }
+
+  function triaEliminar(id) {
+    setEliminant((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+  }
+
+  async function elimina() {
+    const n = eliminant.length
+    const text = n === 1 ? 'Vols eliminar aquesta foto?' : `Vols eliminar aquestes ${n} fotos?`
+    if (!confirm(`${text} No es podran recuperar.`)) return
+    try {
+      await eliminaFotos(eliminant)
+      setEliminant(null)
+    } catch (err) {
+      setError(err)
+    }
     carrega()
   }
 
@@ -142,13 +163,32 @@ export default function Album({ jo }) {
       <section>
         <div className="titol-fila">
           <h2>Fotos</h2>
-          {!editant && (
-            <label className="boto">
-              Puja fotos
-              <input type="file" accept="image/*" multiple hidden onChange={puja} disabled={!!pujant} />
-            </label>
+          {!editant && !eliminant && (
+            <div className="botons-fila">
+              <label className="boto">
+                Puja fotos
+                <input type="file" accept="image/*" multiple hidden onChange={puja} disabled={!!pujant} />
+              </label>
+              <button className="discret" onClick={() => setEliminant([])}>
+                Elimina fotos
+              </button>
+            </div>
           )}
         </div>
+        {eliminant && (
+          <div className="avis">
+            <p>
+              Toca les fotos que vols eliminar. Les que són en una porta no es poden eliminar: només es poden
+              amagar.
+            </p>
+            <div className="botons-fila">
+              <button className="perill" disabled={!eliminant.length} onClick={elimina}>
+                Elimina {eliminant.length ? nFotos(eliminant.length) : ''}
+              </button>
+              <button onClick={() => setEliminant(null)}>Cancel·la</button>
+            </div>
+          </div>
+        )}
         {pujant && (
           <p className="ajuda">
             {pujant.fet < pujant.total ? `Pujant ${pujant.fet}/${pujant.total}…` : 'Pujada acabada.'}
@@ -157,6 +197,22 @@ export default function Album({ jo }) {
         )}
         <div className="graella">
           {fotos.map((f) => {
+            if (eliminant) {
+              const bloquejada = enPorta.has(f.id)
+              const triada = eliminant.includes(f.id)
+              return (
+                <button
+                  key={f.id}
+                  className={`foto ${triada ? 'triada perill' : ''}`}
+                  disabled={bloquejada}
+                  onClick={() => triaEliminar(f.id)}
+                >
+                  <img src={f.urlMin} alt="" loading="lazy" />
+                  {triada && <span className="num">✕</span>}
+                  {bloquejada && <span className="etiqueta">en una porta</span>}
+                </button>
+              )
+            }
             if (!editant)
               // Fora de l'editor, tocar la foto no fa res: s'amaga només amb el botó explícit
               return (

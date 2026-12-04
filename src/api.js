@@ -133,7 +133,19 @@ export async function desaPorta(joId, { id, nom, tipus, nota, atributs = {} }, f
   if (noves.length) comprova(await supabase.from('vincles').insert(noves))
 }
 
-/** Amaga un node (porta o foto). Res no s'esborra. */
+/**
+ * Elimina fotos pujades per error. Només funciona amb fotos que no són en cap porta
+ * (ho comprova la base de dades). Primer les files, després els fitxers del bucket.
+ */
+export async function eliminaFotos(ids) {
+  const rutes = comprova(await supabase.rpc('elimina_fotos', { ids }))
+  if (rutes?.length) {
+    const { error } = await supabase.storage.from(BUCKET).remove(rutes)
+    if (error) console.error('Les fotos s\'han eliminat, però no tots els fitxers', error)
+  }
+}
+
+/** Amaga un node (porta o foto). Els records no s'esborren. */
 export async function amaga(nodeId) {
   comprova(await supabase.from('nodes').update({ amagat: true }).eq('id', nodeId))
 }
