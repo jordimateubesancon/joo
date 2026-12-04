@@ -13,8 +13,10 @@ export default function Album({ jo }) {
   const carrega = useCallback(async () => {
     try {
       const [f, p] = await Promise.all([carregaFotos(jo.id), carregaPortes(jo.id)])
+      const visibles = new Set(f.map((x) => x.id))
       setFotos(f)
-      setPortes(p)
+      // Només compten les fotos visibles (una foto amagada no surt a la conversa)
+      setPortes(p.map((porta) => ({ ...porta, fotoIds: porta.fotoIds.filter((id) => visibles.has(id)) })))
     } catch (e) {
       setError(e)
     }

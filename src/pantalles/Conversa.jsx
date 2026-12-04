@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { anota, tancaConversa } from '../api'
 
-const PREM_PER_ACABAR_MS = 1200
-
 // Pantalla compartida: una foto i dos botons. Res més.
 export default function Conversa({ conversa, portes, enAcabar }) {
   const [p, setP] = useState(0)
   const [f, setF] = useState(0)
+  const [acabant, setAcabant] = useState(false) // confirmació de "Acabem?"
   const iniciada = useRef(false)
-  const temporitzador = useRef(null)
   const wakeLock = useRef(null)
 
   useEffect(() => {
@@ -44,27 +42,23 @@ export default function Conversa({ conversa, portes, enAcabar }) {
     enAcabar(conversa)
   }
 
-  const prem = () => (temporitzador.current = setTimeout(acaba, PREM_PER_ACABAR_MS))
-  const deixa = () => clearTimeout(temporitzador.current)
-
   return (
     <div className="conversa">
       <img key={foto.url} src={foto.url} alt="" className="foto-gran" />
-      <button
-        className="acaba"
-        aria-label="Mantén premut per acabar"
-        onPointerDown={prem}
-        onPointerUp={deixa}
-        onPointerLeave={deixa}
-        onPointerCancel={deixa}
-        onContextMenu={(e) => e.preventDefault()}
-      >
+      <button className="acaba" aria-label="Acabar la conversa" onClick={() => setAcabant(true)}>
         ×
       </button>
-      <div className="botons-conversa">
-        <button onClick={apunta}>apunta</button>
-        <button onClick={altraPorta}>una altra porta</button>
-      </div>
+      {acabant ? (
+        <div className="botons-conversa">
+          <button onClick={acaba}>Sí, acabem</button>
+          <button onClick={() => setAcabant(false)}>Continuem</button>
+        </div>
+      ) : (
+        <div className="botons-conversa">
+          {porta.fotos.length > 1 && <button onClick={apunta}>apunta</button>}
+          {portes.length > 1 && <button onClick={altraPorta}>una altra porta</button>}
+        </div>
+      )}
     </div>
   )
 }
