@@ -70,6 +70,41 @@ export async function pujaFoto(joId, fitxer) {
   comprova(await supabase.from('nodes').insert({ jo: joId, tipus: 'mitja', fitxer: f.id }))
 }
 
+// ─── Elements (prototip 2) ─────────────────────────────────────────────────
+
+/**
+ * Tots els elements visibles del joO (no les fotos), cadascun amb la miniatura de la
+ * seva primera foto. ⚖️ Es carreguen tots i el cercador filtra al navegador.
+ */
+export async function carregaElements(joId) {
+  const files = comprova(
+    await supabase
+      .from('nodes')
+      .select(
+        'id, nom, tipus, atributs, ' +
+          'vincles!vincles_desti_fkey(tipus, atributs, amagat, foto:nodes!vincles_origen_fkey(amagat, fitxers(miniatura)))',
+      )
+      .eq('jo', joId)
+      .neq('tipus', 'mitja')
+      .eq('amagat', false),
+  )
+  const elements = files.map(({ vincles, ...e }) => {
+    const fotos = vincles
+      .filter((v) => v.tipus === 'mostra' && !v.amagat && v.foto && !v.foto.amagat && v.foto.fitxers)
+      .sort((a, b) => (a.atributs.ordre ?? 0) - (b.atributs.ordre ?? 0))
+    return { ...e, nFotos: fotos.length, miniatura: fotos[0]?.foto.fitxers.miniatura ?? null }
+  })
+  const mins = await urls(elements.map((e) => e.miniatura))
+  return elements.map((e, i) => ({ ...e, urlMin: mins[i] ?? null }))
+}
+
+/** Crea un element (nom + tipus) i en retorna l'id. */
+export async function creaElement(joId, { nom, tipus, atributs = {} }) {
+  return comprova(
+    await supabase.from('nodes').insert({ jo: joId, nom, tipus, atributs }).select('id').single(),
+  ).id
+}
+
 // ─── Fotos i portes ────────────────────────────────────────────────────────
 
 /** Fotos visibles del "jo", les més noves primer, amb la URL de la miniatura. */

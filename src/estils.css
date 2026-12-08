@@ -130,3 +130,22 @@ button.perill { background: #a3261b; border-color: #a3261b; color: #fff; }
   position: absolute; left: 4px; bottom: 4px; padding: 0.1em 0.4em; border-radius: 6px;
   font-size: 0.75rem; background: rgba(255, 255, 255, 0.9); color: var(--suau);
 }
+
+/* Prototip 2 · Inici */
+.capcalera .marca { padding-left: 0; color: var(--text); }
+.cercador { position: sticky; top: 0; z-index: 1; background: var(--fons); padding: 0.5em 0; }
+.cercador input[type='search'] { font-size: 1.3rem; padding: 0.7em 0.8em; border-radius: 12px; }
+.filtres { display: flex; gap: 0.4em; overflow-x: auto; padding: 0.6em 0 0.2em; scrollbar-width: none; }
+.filtres button { flex: none; min-height: 40px; padding: 0.3em 0.9em; border-radius: 20px; }
+.inici > .botons-fila { margin: 0.6em 0 1em; }
+.nou { background: #fff; border: 1px solid var(--vora); border-radius: 12px; padding: 0.2em 1em 1em; margin: 0.6em 0 1em; }
+.nou .botons-fila { margin-top: 0.8em; }
+
+.elements { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5em; }
+button.element {
+  width: 100%; display: flex; align-items: center; gap: 0.8em; text-align: left;
+  padding: 0.4em; background: #fff;
+}
+button.element img, button.element .sense-foto {
+  flex: none; width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: var(--vora);
+}

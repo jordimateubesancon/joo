@@ -5,3 +5,30 @@ export function nFotos(n) {
   if (!n) return 'sense fotos'
   return n === 1 ? '1 foto' : `${n} fotos`
 }
+
+/** Tipus d'element que es poden crear, amb el nom en singular i en plural (filtres). */
+export const TIPUS = [
+  { id: 'persona', u: 'Persona', pl: 'Persones' },
+  { id: 'etapa', u: 'Etapa', pl: 'Etapes' },
+  { id: 'lloc', u: 'Lloc', pl: 'Llocs' },
+  { id: 'fet', u: 'Fet', pl: 'Fets' },
+  { id: 'saber', u: 'Saber', pl: 'Sabers' },
+]
+
+/** Nom del tipus en singular. La protagonista compta com a persona. */
+export function nomTipus(tipus) {
+  return TIPUS.find((t) => t.id === tipus)?.u ?? (tipus === 'protagonista' ? 'Persona' : tipus)
+}
+
+/**
+ * Text per comparar al cercador: sense accents, majúscules ni signes.
+ * "Ca l'Enric" → "ca l enric"; "Orlú" → "orlu".
+ */
+export function normalitza(text) {
+  return (text ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+}
