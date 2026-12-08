@@ -4,8 +4,9 @@ import { carregaJo } from './api'
 import Entrar from './pantalles/Entrar'
 import Inici from './pantalles/Inici'
 import Album from './pantalles/Album'
+import Fitxa from './pantalles/Fitxa'
 
-// Navegació mínima per estat (sense router): inici → fitxa → …
+// Navegació mínima per estat (sense router): inici → fitxa → fitxa connectada → …
 export default function App() {
   const [sessio, setSessio] = useState(undefined)
   const [jo, setJo] = useState(undefined)
@@ -37,6 +38,13 @@ export default function App() {
     )
 
   const inici = () => setVista({ nom: 'inici' })
+  // D'una fitxa a una altra (connectats): es guarda d'on venim per poder tornar
+  const obre = (id) =>
+    setVista((v) => ({ nom: 'fitxa', id, enrere: v.nom === 'fitxa' ? [...v.enrere, v.id] : [] }))
+  const enrere = () =>
+    setVista((v) =>
+      v.enrere?.length ? { nom: 'fitxa', id: v.enrere.at(-1), enrere: v.enrere.slice(0, -1) } : { nom: 'inici' },
+    )
 
   return (
     <div className="pagina">
@@ -59,19 +67,25 @@ export default function App() {
             <Album jo={jo} />
           </>
         ) : vista.nom === 'fitxa' ? (
-          // Pas 3b: la fitxa de l'element
           <>
-            <button className="discret" onClick={inici}>
-              ← Inici
-            </button>
-            <p className="ajuda">Fitxa de l'element (en construcció).</p>
+            <div className="botons-fila navega">
+              <button className="discret" onClick={enrere}>
+                ← {vista.enrere.length ? 'Enrere' : 'Inici'}
+              </button>
+              {vista.enrere.length > 0 && (
+                <button className="discret" onClick={inici}>
+                  Inici
+                </button>
+              )}
+            </div>
+            <Fitxa key={vista.id} jo={jo} id={vista.id} enObrir={obre} />
           </>
         ) : (
           <Inici
             jo={jo}
             cerca={cerca}
             setCerca={setCerca}
-            enObrir={(id) => setVista({ nom: 'fitxa', id })}
+            enObrir={obre}
             enFotos={() => setVista({ nom: 'fotos' })}
           />
         )}

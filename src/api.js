@@ -49,7 +49,7 @@ async function redimensiona(fitxer, max) {
   )
 }
 
-/** Puja una foto: gran (~2000 px) + miniatura (~400 px) + fila a fitxers + node 'mitja'. */
+/** Puja una foto: gran (~2000 px) + miniatura (~400 px) + fila a fitxers + node 'mitja'. Retorna l'id del node. */
 export async function pujaFoto(joId, fitxer) {
   const id = crypto.randomUUID()
   const [gran, petita] = await Promise.all([redimensiona(fitxer, 2000), redimensiona(fitxer, 400)])
@@ -67,7 +67,9 @@ export async function pujaFoto(joId, fitxer) {
       .select('id')
       .single(),
   )
-  comprova(await supabase.from('nodes').insert({ jo: joId, tipus: 'mitja', fitxer: f.id }))
+  return comprova(
+    await supabase.from('nodes').insert({ jo: joId, tipus: 'mitja', fitxer: f.id }).select('id').single(),
+  ).id
 }
 
 // ─── Elements (prototip 2) ─────────────────────────────────────────────────
@@ -103,6 +105,103 @@ export async function creaElement(joId, { nom, tipus, atributs = {} }) {
   return comprova(
     await supabase.from('nodes').insert({ jo: joId, nom, tipus, atributs }).select('id').single(),
   ).id
+}
+
+// ─── Fitxa d'un element ────────────────────────────────────────────────────
+
+// Vincles que no són "connectats": les fotos ('mostra') i el lloc ('on', es mostra a part)
+const NO_CONNECTATS = ['mostra', 'on']
+
+/**
+ * Un element amb les seves fotos (en ordre), el seu lloc i els elements connectats
+ * en totes dues direccions.
+ */
+export async function carregaFitxa(id) {
+  const node = comprova(
+    await supabase.from('nodes').select('id, jo, nom, tipus, atributs').eq('id', id).single(),
+  )
+  const [entrants, sortints] = await Promise.all([
+    supabase
+      .from('vincles')
+      .select('id, tipus, atributs, altre:nodes!vincles_origen_fkey(id, nom, tipus, amagat, fitxers(ruta, miniatura, data_foto))')
+      .eq('desti', id)
+      .eq('amagat', false),
+    supabase
+      .from('vincles')
+      .select('id, tipus, atributs, altre:nodes!vincles_desti_fkey(id, nom, tipus, amagat)')
+      .eq('origen', id)
+      .eq('amagat', false),
+  ]).then((r) => r.map(comprova))
+
+  const visibles = (vs) => vs.filter((v) => v.altre && !v.altre.amagat)
+
+  const fotos = visibles(entrants)
+    .filter((v) => v.tipus === 'mostra' && v.altre.fitxers)
+    .sort((a, b) => (a.atributs.ordre ?? 0) - (b.atributs.ordre ?? 0))
+    .map((v) => ({ vincle: v.id, id: v.altre.id, ordre: v.atributs.ordre ?? 0, ...v.altre.fitxers }))
+  const [mins, grans] = await Promise.all([urls(fotos.map((f) => f.miniatura)), urls(fotos.map((f) => f.ruta))])
+  fotos.forEach((f, i) => Object.assign(f, { urlMin: mins[i], url: grans[i] }))
+
+  const on = visibles(sortints).find((v) => v.tipus === 'on') ?? null
+
+  const connectats = [
+    ...visibles(sortints).filter((v) => !NO_CONNECTATS.includes(v.tipus)).map((v) => ({ ...v, sentit: 'surt' })),
+    ...visibles(entrants)
+      .filter((v) => v.tipus !== 'mostra' && v.altre.tipus !== 'mitja')
+      .map((v) => ({ ...v, sentit: 'entra' })),
+  ]
+    .map((v) => ({ vincle: v.id, tipus: v.tipus, sentit: v.sentit, ...v.altre }))
+    .sort((a, b) => (a.nom ?? '').localeCompare(b.nom ?? '', 'ca'))
+
+  return { ...node, fotos, on: on && { vincle: on.id, ...on.altre }, connectats }
+}
+
+/** Desa nom i atributs (sencers) d'un element. */
+export async function desaElement(id, { nom, atributs }) {
+  comprova(await supabase.from('nodes').update({ nom, atributs }).eq('id', id))
+}
+
+/** Puja fotos i les afegeix a l'element, al final. Crida enProgres(fetes, errors) després de cada una. */
+export async function afegeixFotos(joId, nodeId, fitxers, ordreInicial, enProgres) {
+  let errors = 0
+  for (let i = 0; i < fitxers.length; i++) {
+    try {
+      const foto = await pujaFoto(joId, fitxers[i])
+      comprova(
+        await supabase
+          .from('vincles')
+          .insert({ jo: joId, origen: foto, desti: nodeId, tipus: 'mostra', atributs: { ordre: ordreInicial + i } }),
+      )
+    } catch (err) {
+      console.error(err)
+      errors++
+    }
+    enProgres?.(i + 1, errors)
+  }
+  return errors
+}
+
+/** Canvia el lloc d'un element (vincle 'on'). L'anterior s'amaga. llocId null = cap lloc. */
+export async function posaLloc(joId, nodeId, vincleAnterior, llocId) {
+  if (vincleAnterior) comprova(await supabase.from('vincles').update({ amagat: true }).eq('id', vincleAnterior))
+  if (llocId)
+    comprova(await supabase.from('vincles').insert({ jo: joId, origen: nodeId, desti: llocId, tipus: 'on' }))
+}
+
+/** Etapes visibles, per ordre de vida. */
+export async function carregaEtapes(joId) {
+  const etapes = comprova(
+    await supabase.from('nodes').select('id, nom, atributs').eq('jo', joId).eq('tipus', 'etapa').eq('amagat', false),
+  )
+  return etapes.sort((a, b) => (a.atributs.ordre ?? Infinity) - (b.atributs.ordre ?? Infinity))
+}
+
+/** Intercanvia l'ordre de dues etapes. */
+export async function intercanviaOrdre(a, b) {
+  await Promise.all([
+    supabase.from('nodes').update({ atributs: { ...a.atributs, ordre: b.atributs.ordre } }).eq('id', a.id),
+    supabase.from('nodes').update({ atributs: { ...b.atributs, ordre: a.atributs.ordre } }).eq('id', b.id),
+  ]).then((r) => r.forEach(comprova))
 }
 
 // ─── Fotos i portes ────────────────────────────────────────────────────────

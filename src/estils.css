@@ -149,3 +149,40 @@ button.element {
 button.element img, button.element .sense-foto {
   flex: none; width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: var(--vora);
 }
+
+/* Prototip 2 · Fitxa */
+.navega { justify-content: space-between; }
+.navega button { padding-left: 0; }
+.fitxa h1 { margin: 0 0 0.1em; font-size: 1.7rem; }
+.fitxa .tipus { margin: 0.4em 0 0; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem; }
+.fitxa .com-lanomena { margin: 0 0 0.5em; color: var(--accent); font-size: 1.1rem; }
+.fitxa section { margin: 1.2em 0; }
+.fitxa .graella { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.fitxa .graella .foto { border: none; border-radius: 10px; }
+.fotos-accions { align-items: center; margin-top: 0.6em; }
+label.boto { display: inline-flex; align-items: center; margin: 0; }
+.ordre { align-items: center; }
+
+.xips { display: flex; flex-wrap: wrap; gap: 0.4em; align-items: center; }
+button.xip { min-height: 44px; border-radius: 22px; padding: 0.3em 1em; border-color: var(--accent); }
+button.xip small { color: var(--suau); }
+
+.dades { border-top: 1px solid var(--vora); padding-top: 0.5em; margin-top: 1.5em; }
+.dades .desa { position: sticky; bottom: 0; background: var(--fons); padding: 0.6em 0; }
+
+.tria { background: #fff; border: 1px solid var(--vora); border-radius: 12px; padding: 0.8em; }
+.tria .opcions { list-style: none; padding: 0; margin: 0.5em 0; display: grid; gap: 0.3em; }
+.tria .opcions button { width: 100%; text-align: left; }
+.tria .opcions li.crea { display: flex; gap: 0.4em; }
+.tria .opcions li.crea select { width: auto; }
+
+/* Visor de fotos (pantalla compartida) */
+.visor {
+  position: fixed; inset: 0; z-index: 10; background: #000;
+  display: flex; align-items: center; justify-content: center; touch-action: pan-y;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.visor .comptador {
+  position: absolute; bottom: max(1em, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center;
+  color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;
+}
