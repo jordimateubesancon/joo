@@ -19,7 +19,7 @@ Stack: React (Vite) + Supabase (Postgres, autenticació, fitxers privats). Llic�
 
 ### 1. Supabase
 1. Crea un projecte a [supabase.com](https://supabase.com) (pla gratuït, regió a la UE).
-2. **SQL Editor** → enganxa i executa, per ordre, els fitxers de `supabase/migrations/` (`0001_…`, `0002_…`).
+2. **SQL Editor** → enganxa i executa, per ordre, els fitxers de `supabase/migrations/` (`0001_…`, `0002_…`, `0003_…`).
 3. **Authentication → Sign In / Providers**: desactiva *Allow new users to sign up*. Només entra qui dones d'alta tu.
 4. **Authentication → Users → Add user → Create new user**: un usuari per persona (correu + contrasenya, *Auto Confirm User* marcat).
 5. **SQL Editor** → edita i executa `supabase/seed.sql` (nom de la protagonista i correus dels membres).
@@ -47,6 +47,7 @@ npm run dev
 ```
 supabase/migrations/0001_prototip1.sql   taules, permisos (RLS) i bucket privat "mitjans"
 supabase/migrations/0002_eliminar_fotos.sql  eliminar fotos pujades per error (només si no són en cap porta)
+supabase/migrations/0003_prototip2.sql   prototip 2: notes, pendents i metadades de foto
 supabase/seed.sql                        alta a mà d'un "jo" i els seus membres
 src/api.js                               totes les crides a Supabase
 src/pantalles/                           Entrar · Album · Preparacio · Conversa · ComHaAnat
