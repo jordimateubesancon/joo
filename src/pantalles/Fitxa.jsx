@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { afegeixFotos, carregaEtapes, carregaFitxa, desaElement, intercanviaOrdre, posaLloc } from '../api'
-import { nFotos, nomTipus } from '../text'
+import {
+  afegeixFotos, amagaNota, carregaEtapes, carregaFitxa, carregaNotes, carregaPendents, creaPendent, desaElement,
+  intercanviaOrdre, marcaFet, posaLloc,
+} from '../api'
+import { VINCLE_SENSE_PARAULA, dia, nFotos, nomTipus, qui } from '../text'
+import Anota from './Anota'
 import TriaElement from './TriaElement'
 import Visor from './Visor'
 
@@ -14,6 +18,7 @@ const AMB_LLOC = ['fet', 'persona', 'protagonista']
 /** Com es llegeix un vincle des d'aquesta fitxa. */
 function etiquetaVincle(c) {
   if (c.tipus === 'on' && c.sentit === 'entra') return 'aquí'
+  if (c.tipus === VINCLE_SENSE_PARAULA) return null
   return c.tipus
 }
 
@@ -25,11 +30,17 @@ export default function Fitxa({ jo, id, enObrir }) {
   const [visor, setVisor] = useState(null) // índex de la foto oberta
   const [pujant, setPujant] = useState(null) // { fet, total, errors }
   const [triantLloc, setTriantLloc] = useState(false)
+  const [notes, setNotes] = useState([])
+  const [pendents, setPendents] = useState([])
+  const [anotant, setAnotant] = useState(false)
+  const [nouPendent, setNouPendent] = useState(null) // text o null
   const [error, setError] = useState(null)
 
   const carrega = useCallback(async () => {
     try {
-      const f = await carregaFitxa(id)
+      const [f, n, p] = await Promise.all([carregaFitxa(id), carregaNotes(id), carregaPendents(jo.id, id)])
+      setNotes(n)
+      setPendents(p)
       setFitxa(f)
       setForm({ nom: f.nom ?? '', text: '', ...pickCamps(f.atributs) })
       if (f.tipus === 'etapa') setEtapes(await carregaEtapes(jo.id))
@@ -42,6 +53,7 @@ export default function Fitxa({ jo, id, enObrir }) {
     setFitxa(null)
     setVisor(null)
     setTriantLloc(false)
+    setAnotant(false)
     carrega()
   }, [carrega])
 
@@ -113,6 +125,37 @@ export default function Fitxa({ jo, id, enObrir }) {
     }
   }
 
+  async function fet(p) {
+    try {
+      await marcaFet(p.id)
+      carrega()
+    } catch (err) {
+      setError(err)
+    }
+  }
+
+  async function desaPendent(e) {
+    e.preventDefault()
+    if (!nouPendent?.trim()) return
+    try {
+      await creaPendent(jo.id, { node: id, text: nouPendent.trim() })
+      setNouPendent(null)
+      carrega()
+    } catch (err) {
+      setError(err)
+    }
+  }
+
+  async function amagaLaNota(n) {
+    if (!confirm('Vols amagar aquesta nota? No s\'esborra, però deixarà de sortir.')) return
+    try {
+      await amagaNota(n.id)
+      carrega()
+    } catch (err) {
+      setError(err)
+    }
+  }
+
   const posEtapa = etapes.findIndex((e) => e.id === id)
 
   return (
@@ -122,6 +165,23 @@ export default function Fitxa({ jo, id, enObrir }) {
       <p className="ajuda tipus">{nomTipus(fitxa.tipus)}</p>
       <h1>{fitxa.nom || '(sense nom)'}</h1>
       {fitxa.atributs.com_lanomena && <p className="com-lanomena">«{fitxa.atributs.com_lanomena}»</p>}
+
+      {anotant ? (
+        <Anota
+          jo={jo}
+          element={fitxa}
+          connectats={fitxa.connectats}
+          enDesar={() => {
+            setAnotant(false)
+            carrega()
+          }}
+          enCancelar={() => setAnotant(false)}
+        />
+      ) : (
+        <button className="principal anota-boto" onClick={() => setAnotant(true)}>
+          Anota
+        </button>
+      )}
 
       {/* Fotos */}
       <section>
@@ -202,7 +262,7 @@ export default function Fitxa({ jo, id, enObrir }) {
       <section>
         <h2>Connectats</h2>
         {fitxa.connectats.length === 0 ? (
-          <p className="ajuda">Encara cap. S'enllacen en anotar.</p>
+          <p className="ajuda">Encara cap. S'enllacen amb Anota.</p>
         ) : (
           <div className="xips">
             {fitxa.connectats.map((c) => (
@@ -212,6 +272,72 @@ export default function Fitxa({ jo, id, enObrir }) {
               </button>
             ))}
           </div>
+        )}
+      </section>
+
+      {/* Pendents */}
+      <section>
+        <h2>Pendents</h2>
+        {pendents.length > 0 && (
+          <ul className="pendents">
+            {pendents.map((p) => (
+              <li key={p.id}>
+                <span>
+                  {p.text}
+                  <br />
+                  <span className="ajuda">
+                    {qui(jo, p.autor)} · {dia(p.creat)}
+                  </span>
+                </span>
+                <button onClick={() => fet(p)}>Fet</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {nouPendent === null ? (
+          <button className="discret" onClick={() => setNouPendent('')}>
+            + Pendent
+          </button>
+        ) : (
+          <form className="botons-fila nou-pendent" onSubmit={desaPendent}>
+            <input autoFocus value={nouPendent} placeholder="falta una foto de la Caseta" onChange={(e) => setNouPendent(e.target.value)} />
+            <button type="submit" className="principal" disabled={!nouPendent.trim()}>
+              Desa
+            </button>
+            <button type="button" className="discret" onClick={() => setNouPendent(null)}>
+              Cancel·la
+            </button>
+          </form>
+        )}
+      </section>
+
+      {/* Notes */}
+      <section>
+        <h2>Notes</h2>
+        {notes.length === 0 ? (
+          <p className="ajuda">Encara cap.</p>
+        ) : (
+          <ul className="notes">
+            {notes.map((n) => (
+              <li key={n.id} className={n.ho_diu_ella ? 'ho-diu-ella' : ''}>
+                <p>{n.text}</p>
+                <div className="peu-nota">
+                  <span className="ajuda">
+                    {n.ho_diu_ella && <strong>Ho diu ella · </strong>}
+                    {qui(jo, n.autor)} · {dia(n.moment)}
+                  </span>
+                  {n.altres.map((d) => (
+                    <button key={d.id} className="xip petit" onClick={() => enObrir(d.id)}>
+                      {d.nom}
+                    </button>
+                  ))}
+                  <button className="discret petit" onClick={() => amagaLaNota(n)}>
+                    Amaga
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 

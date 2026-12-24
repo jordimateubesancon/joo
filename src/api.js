@@ -16,7 +16,16 @@ export async function carregaJo() {
   const fila = comprova(
     await supabase.from('membres').select('rols, jo(id, nom)').limit(1).maybeSingle(),
   )
-  return fila ? { ...fila.jo, rols: fila.rols } : null
+  if (!fila) return null
+  // Noms dels membres, per dir qui ha escrit cada nota (0004)
+  const membres = comprova(await supabase.from('membres').select('usuari, nom').eq('jo', fila.jo.id))
+  const { data } = await supabase.auth.getUser()
+  return {
+    ...fila.jo,
+    rols: fila.rols,
+    usuari: data.user?.id,
+    noms: Object.fromEntries(membres.map((m) => [m.usuari, m.nom])),
+  }
 }
 
 // ─── Fitxers i URL signades ────────────────────────────────────────────────
@@ -202,6 +211,65 @@ export async function intercanviaOrdre(a, b) {
     supabase.from('nodes').update({ atributs: { ...a.atributs, ordre: b.atributs.ordre } }).eq('id', a.id),
     supabase.from('nodes').update({ atributs: { ...b.atributs, ordre: a.atributs.ordre } }).eq('id', b.id),
   ]).then((r) => r.forEach(comprova))
+}
+
+// ─── Notes i pendents ──────────────────────────────────────────────────────
+
+/** Notes visibles sobre un element, les més noves primer, amb els altres elements de cada nota. */
+export async function carregaNotes(nodeId) {
+  const files = comprova(
+    await supabase
+      .from('notes_sobre')
+      .select('nota:notes(id, autor, moment, text, ho_diu_ella, amagat, notes_sobre(node:nodes(id, nom, amagat)))')
+      .eq('node', nodeId),
+  )
+  return files
+    .map((f) => f.nota)
+    .filter((n) => n && !n.amagat)
+    .map(({ notes_sobre, ...n }) => ({
+      ...n,
+      altres: notes_sobre.map((s) => s.node).filter((d) => d && !d.amagat && d.id !== nodeId),
+    }))
+    .sort((a, b) => b.moment.localeCompare(a.moment))
+}
+
+/**
+ * Desa una nota sobre uns elements, els vincles nous i, si n'hi ha, un pendent.
+ * ⚖️ Crides seguides, sense transacció: si una falla a mitges, el que ja s'ha desat es queda.
+ */
+export async function desaNota(joId, { text, hoDiuElla, sobre, vincles = [], pendent = null }) {
+  const id = crypto.randomUUID()
+  comprova(await supabase.from('notes').insert({ id, jo: joId, text, ho_diu_ella: hoDiuElla }))
+  comprova(await supabase.from('notes_sobre').insert(sobre.map((node) => ({ nota: id, node }))))
+  if (vincles.length)
+    comprova(await supabase.from('vincles').insert(vincles.map((v) => ({ jo: joId, ...v }))))
+  if (pendent) comprova(await supabase.from('pendents').insert({ jo: joId, ...pendent }))
+}
+
+/** Amaga una nota (no s'esborra). */
+export async function amagaNota(id) {
+  comprova(await supabase.from('notes').update({ amagat: true }).eq('id', id))
+}
+
+/** Pendents oberts d'un element (o de tot el joO si nodeId és null), els més antics primer. */
+export async function carregaPendents(joId, nodeId = null) {
+  let q = supabase
+    .from('pendents')
+    .select('id, text, autor, creat, node:nodes(id, nom, tipus)')
+    .eq('jo', joId)
+    .is('fet', null)
+    .eq('amagat', false)
+    .order('creat')
+  if (nodeId) q = q.eq('node', nodeId)
+  return comprova(await q)
+}
+
+export async function creaPendent(joId, { node = null, text }) {
+  comprova(await supabase.from('pendents').insert({ jo: joId, node, text }))
+}
+
+export async function marcaFet(id) {
+  comprova(await supabase.from('pendents').update({ fet: new Date().toISOString() }).eq('id', id))
 }
 
 // ─── Fotos i portes ────────────────────────────────────────────────────────

@@ -186,3 +186,23 @@ button.xip small { color: var(--suau); }
   position: absolute; bottom: max(1em, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center;
   color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;
 }
+
+/* Prototip 2 · Anota, notes i pendents */
+button.anota-boto { width: 100%; min-height: 56px; font-size: 1.15rem; margin: 0.6em 0; }
+.anota { background: #fff; border: 1px solid var(--accent); border-radius: 12px; padding: 0.8em; margin: 0.6em 0; display: grid; gap: 0.7em; }
+.anota textarea { font-size: 1.1rem; }
+.ho-diu { align-items: center; }
+.enllacos { display: grid; gap: 0.4em; }
+.enllac { display: flex; gap: 0.4em; align-items: center; }
+.enllac input { flex: 1; }
+.xip.estatic { display: inline-flex; align-items: center; min-height: 44px; padding: 0.3em 1em; border: 1px solid var(--accent); border-radius: 22px; white-space: nowrap; }
+.xip.estatic small { color: var(--suau); margin-left: 0.3em; }
+
+.notes, .pendents { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5em; }
+.notes li { background: #fff; border: 1px solid var(--vora); border-left: 4px solid var(--vora); border-radius: 10px; padding: 0.6em 0.8em; }
+.notes li.ho-diu-ella { border-left-color: var(--accent); }
+.notes li p { margin: 0 0 0.4em; white-space: pre-wrap; }
+.peu-nota { display: flex; flex-wrap: wrap; gap: 0.4em; align-items: center; }
+button.petit { min-height: 36px; padding: 0.2em 0.8em; font-size: 0.9rem; }
+.pendents li { display: flex; justify-content: space-between; align-items: center; gap: 1em; background: var(--avis); border-radius: 10px; padding: 0.5em 0.8em; }
+.nou-pendent input { flex: 1; min-width: 12rem; }

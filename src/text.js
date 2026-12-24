@@ -32,3 +32,17 @@ export function normalitza(text) {
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
 }
+
+/** "Jordi", o "algú" si el membre encara no té nom (0004). */
+export function qui(jo, autor) {
+  if (!autor) return 'algú'
+  return jo.noms?.[autor] || (autor === jo.usuari ? 'tu' : 'algú')
+}
+
+/** "24 de des. 2026" */
+export function dia(moment) {
+  return new Date(moment).toLocaleDateString('ca', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** Tipus de vincle per defecte quan no s'hi posa cap paraula (no es mostra). */
+export const VINCLE_SENSE_PARAULA = 'connectat'
