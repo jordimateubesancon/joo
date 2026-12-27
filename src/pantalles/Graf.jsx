@@ -157,7 +157,7 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
           </>
         )}
       </div>
-      {voltant.length === 0 && <p className="ajuda">Encara no hi ha res connectat. S'enllaça amb Anota, a la fitxa.</p>}
+      {voltant.length === 0 && <p className="ajuda">Encara no hi ha res connectat. Es connecta des de la fitxa.</p>}
     </div>
   )
 }

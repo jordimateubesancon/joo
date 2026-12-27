@@ -5,7 +5,7 @@ import { nomTipus, normalitza } from '../text'
 const compacte = (t) => normalitza(t).replace(/ /g, '')
 
 /**
- * Buscar un element o crear-lo al moment. Es reaprofita per a "On" i per a "Enllaça amb…".
+ * Buscar un element o crear-lo al moment. Es reaprofita per a "On", "Connecta" i "Enllaça amb…".
  * tipus: limita la cerca (i el tipus del nou) a un tipus; si no, el nou es crea com a tipusNou.
  */
 export default function TriaElement({ jo, tipus, tipusNou = 'persona', excloure = [], enTriar, enCancelar }) {
@@ -39,7 +39,8 @@ export default function TriaElement({ jo, tipus, tipusNou = 'persona', excloure 
     }
   }
 
-  const exacte = trobats.some((e) => compacte(e.nom) === compacte(text))
+  // Es mira a tots, també als exclosos, per no crear-ne un de repetit
+  const exacte = !elements || elements.some((e) => (!tipus || e.tipus === tipus) && compacte(e.nom) === compacte(text))
 
   return (
     <div className="tria">

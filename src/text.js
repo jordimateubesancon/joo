@@ -57,6 +57,16 @@ export function dia(moment) {
 /** Tipus de vincle per defecte quan no s'hi posa cap paraula (no es mostra). */
 export const VINCLE_SENSE_PARAULA = 'connectat'
 
+/**
+ * El tipus d'un vincle a partir de la paraula escrita. 'mostra' (fotos) i 'on' (lloc) els fa
+ * servir l'app: si algú els escriu, es desen amb majúscula perquè no s'hi confonguin.
+ */
+export function tipusVincle(paraula) {
+  const p = paraula?.trim()
+  if (!p) return VINCLE_SENSE_PARAULA
+  return ['mostra', 'on'].includes(p) ? p[0].toUpperCase() + p.slice(1) : p
+}
+
 /** Data d'una foto: "10 d'ag. 2013". data_foto ve sense zona ("2013-08-10T13:45:00"). */
 export function diaFoto(dataFoto) {
   return new Date(dataFoto).toLocaleDateString('ca', { day: 'numeric', month: 'short', year: 'numeric' })
