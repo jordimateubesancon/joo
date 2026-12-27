@@ -187,3 +187,4 @@ label.boto.principal { background: var(--accent); border-color: var(--accent); c
   border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.85); font-size: 1rem;
 }
 .de-qui { font-size: 0.75rem; color: var(--suau); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recepta { white-space: pre-wrap; background: #fff; border: 1px solid var(--vora); border-radius: 12px; padding: 0.9em 1em; margin: 0.6em 0; font-size: 1.1rem; line-height: 1.5; }

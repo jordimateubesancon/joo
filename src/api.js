@@ -207,9 +207,9 @@ export async function carregaFitxa(id) {
   return { ...node, fotos, on: on && { vincle: on.id, ...on.altre }, connectats }
 }
 
-/** Desa nom i atributs (sencers) d'un element. */
-export async function desaElement(id, { nom, atributs }) {
-  comprova(await supabase.from('nodes').update({ nom, atributs }).eq('id', id))
+/** Desa nom, atributs (sencers) i, si es dona, el tipus d'un element. */
+export async function desaElement(id, { nom, tipus, atributs }) {
+  comprova(await supabase.from('nodes').update({ nom, atributs, ...(tipus && { tipus }) }).eq('id', id))
 }
 
 /** Puja fotos i les afegeix a l'element, al final. Crida enProgres(fetes, errors) després de cada una. */

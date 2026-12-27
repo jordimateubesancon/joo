@@ -3,7 +3,7 @@ import {
   afegeixFotos, amagaNota, carregaEtapes, carregaFitxa, carregaNotes, carregaPendents, creaPendent, desaElement,
   intercanviaOrdre, marcaFet, posaLloc,
 } from '../api'
-import { VINCLE_SENSE_PARAULA, anysFotos, dia, nFotos, nomTipus, qui } from '../text'
+import { TIPUS, VINCLE_SENSE_PARAULA, anysFotos, dia, nFotos, nomTipus, qui } from '../text'
 import Anota from './Anota'
 import TriaElement from './TriaElement'
 import Visor from './Visor'
@@ -42,7 +42,7 @@ export default function Fitxa({ jo, id, enObrir }) {
       setNotes(n)
       setPendents(p)
       setFitxa(f)
-      setForm({ nom: f.nom ?? '', text: '', ...pickCamps(f.atributs) })
+      setForm(formDe(f))
       if (f.tipus === 'etapa') setEtapes(await carregaEtapes(jo.id))
     } catch (err) {
       setError(err)
@@ -62,6 +62,7 @@ export default function Fitxa({ jo, id, enObrir }) {
 
   const canviat =
     form.nom !== (fitxa.nom ?? '') ||
+    form.tipus !== fitxa.tipus ||
     Object.entries(pickCamps(fitxa.atributs)).some(([k, v]) => (form[k] ?? '') !== v)
 
   async function desa(e) {
@@ -69,13 +70,13 @@ export default function Fitxa({ jo, id, enObrir }) {
     if (!form.nom.trim()) return
     setDesant(true)
     try {
-      const { nom, ...camps } = form
+      const { nom, tipus, ...camps } = form
       const atributs = { ...fitxa.atributs }
       for (const [k, v] of Object.entries(camps)) {
         if (v.trim()) atributs[k] = v.trim()
         else delete atributs[k]
       }
-      await desaElement(id, { nom: nom.trim(), atributs })
+      await desaElement(id, { nom: nom.trim(), tipus, atributs })
       await carrega()
     } catch (err) {
       setError(err)
@@ -165,6 +166,8 @@ export default function Fitxa({ jo, id, enObrir }) {
       <p className="ajuda tipus">{nomTipus(fitxa.tipus)}</p>
       <h1>{fitxa.nom || '(sense nom)'}</h1>
       {fitxa.atributs.com_lanomena && <p className="com-lanomena">«{fitxa.atributs.com_lanomena}»</p>}
+      {/* La recepta (o la lletra, els passos…) es llegeix a dalt: en una conversa es vol ensenyar */}
+      {fitxa.tipus === 'saber' && fitxa.atributs.text && <div className="recepta">{fitxa.atributs.text}</div>}
 
       {anotant ? (
         <Anota
@@ -348,6 +351,18 @@ export default function Fitxa({ jo, id, enObrir }) {
           Nom
           <input value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} />
         </label>
+        {fitxa.tipus !== 'protagonista' && (
+          <label>
+            Tipus
+            <select value={form.tipus} onChange={(e) => setForm({ ...form, tipus: e.target.value })}>
+              {TIPUS.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.u}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {CAMPS.map(([k, etiqueta, ajuda]) => (
           <label key={k}>
             {etiqueta}
@@ -360,7 +375,7 @@ export default function Fitxa({ jo, id, enObrir }) {
             )}
           </label>
         ))}
-        {fitxa.tipus === 'saber' && (
+        {form.tipus === 'saber' && (
           <label>
             Com es fa
             <textarea
@@ -376,7 +391,7 @@ export default function Fitxa({ jo, id, enObrir }) {
             <button type="submit" className="principal" disabled={desant || !form.nom.trim()}>
               Desa
             </button>
-            <button type="button" className="discret" onClick={() => setForm({ nom: fitxa.nom ?? '', text: '', ...pickCamps(fitxa.atributs) })}>
+            <button type="button" className="discret" onClick={() => setForm(formDe(fitxa))}>
               Desfés
             </button>
           </div>
@@ -384,6 +399,11 @@ export default function Fitxa({ jo, id, enObrir }) {
       </form>
     </div>
   )
+}
+
+/** Valors inicials del formulari de dades. */
+function formDe(f) {
+  return { nom: f.nom ?? '', tipus: f.tipus, ...pickCamps(f.atributs) }
 }
 
 /** Els camps de text de la fitxa que hi ha a atributs, com a text. */
