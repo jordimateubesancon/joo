@@ -1,5 +1,6 @@
 // Càlculs de la vista graf, sense React: qui surt al voltant del centre i on es posa.
-import { TIPUS, VINCLE_SENSE_PARAULA } from './text'
+import { esPersona, llegeixVincle } from './relacions'
+import { TIPUS } from './text'
 
 /** Amb més connexions que aquestes, s'agrupen per tipus. */
 export const MAX_ANELL = 12
@@ -35,20 +36,19 @@ export function netejaCami(cami, arrel, perId) {
   return net[0] === arrel ? net : [arrel]
 }
 
-/** Paraula del vincle vista des de `id`, o null si no en té. */
-function paraula(v, id) {
-  if (v.tipus === VINCLE_SENSE_PARAULA) return null
-  if (v.tipus === 'on') return v.origen === id ? 'on' : 'aquí'
-  return v.tipus
-}
-
 /** Elements connectats amb `id`, en l'ordre d'`elements`, cadascun una sola vegada. */
 function veins(id, elements, vincles) {
+  const perId = new Map(elements.map((e) => [e.id, e]))
   const paraules = new Map()
   for (const v of vincles) {
     const altre = v.origen === id ? v.desti : v.desti === id ? v.origen : null
-    if (!altre || altre === id) continue
-    const p = paraula(v, id)
+    if (altre === id || !perId.has(altre)) continue
+    const p = llegeixVincle({
+      tipus: v.tipus,
+      socOrigen: v.origen === id,
+      entrePersones: esPersona(perId.get(id)?.tipus) && esPersona(perId.get(altre).tipus),
+      genere: perId.get(altre).atributs.genere,
+    })
     const ja = paraules.get(altre) ?? []
     paraules.set(altre, p && !ja.includes(p) ? [...ja, p] : ja)
   }

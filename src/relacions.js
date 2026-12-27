@@ -1,0 +1,45 @@
+// Com es llegeix un vincle des de cada costat. Entre persones hi ha relacions tipificades:
+// es tria una vegada i des de l'altre costat es llegeix la inversa (mare ↔ fill).
+import { VINCLE_SENSE_PARAULA } from './text'
+
+/**
+ * Què és l'altra persona per a la de la fitxa. `tipus` és el que es desa al vincle; a les que
+ * no són simètriques, l'origen és sempre el gran (pare, àvia), i `gran` diu si ho és l'altra.
+ * Paraules: [ell, ella, si no se sap].
+ */
+export const ROLS = [
+  { id: 'pare', tipus: 'rel:pares', gran: true, paraules: ['pare', 'mare', 'pare/mare'] },
+  { id: 'fill', tipus: 'rel:pares', gran: false, paraules: ['fill', 'filla', 'fill/a'] },
+  { id: 'avi', tipus: 'rel:avis', gran: true, paraules: ['avi', 'iaia', 'avi/iaia'] },
+  { id: 'net', tipus: 'rel:avis', gran: false, paraules: ['net', 'neta', 'net/a'] },
+  { id: 'parella', tipus: 'rel:parella', paraules: ['parella', 'parella', 'parella'] },
+  { id: 'germa', tipus: 'rel:germans', paraules: ['germà', 'germana', 'germà/ana'] },
+  { id: 'amic', tipus: 'rel:amics', paraules: ['amic', 'amiga', 'amic/ga'] },
+]
+
+export const esPersona = (tipus) => tipus === 'persona' || tipus === 'protagonista'
+
+/** La paraula d'un rol segons el gènere ('ell', 'ella' o res) de qui el té. */
+export const paraulaRol = (rol, genere) => rol.paraules[genere === 'ell' ? 0 : genere === 'ella' ? 1 : 2]
+
+/** El rol de l'altra persona, o undefined si el vincle no és tipificat. socOrigen: el vincle surt d'aquí. */
+export const rolDe = (tipus, socOrigen) =>
+  ROLS.find((r) => r.tipus === tipus && (r.gran === undefined || r.gran !== socOrigen))
+
+/** El que s'ha de desar perquè `altre` tingui aquest rol per a `id`. */
+export function vincleDeRol(rol, id, altre) {
+  return rol.gran ? { origen: altre, desti: id, tipus: rol.tipus } : { origen: id, desti: altre, tipus: rol.tipus }
+}
+
+/**
+ * Com es llegeix un vincle des d'un costat, o null si no hi ha res a dir.
+ * Una paraula lliure entre persones ("la sogra") només es llegeix des d'on s'ha escrit:
+ * des de l'altre costat voldria dir el contrari.
+ */
+export function llegeixVincle({ tipus, socOrigen, entrePersones, genere }) {
+  if (tipus === VINCLE_SENSE_PARAULA) return null
+  if (tipus === 'on') return socOrigen ? 'on' : 'aquí'
+  const rol = rolDe(tipus, socOrigen)
+  if (rol) return paraulaRol(rol, genere)
+  return entrePersones && !socOrigen ? null : tipus
+}

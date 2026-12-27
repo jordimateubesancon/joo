@@ -187,12 +187,12 @@ export async function carregaFitxa(id) {
   const [entrants, sortints] = await Promise.all([
     supabase
       .from('vincles')
-      .select('id, tipus, atributs, altre:nodes!vincles_origen_fkey(id, nom, tipus, amagat, fitxers(ruta, miniatura, data_foto))')
+      .select('id, tipus, atributs, altre:nodes!vincles_origen_fkey(id, nom, tipus, atributs, amagat, fitxers(ruta, miniatura, data_foto))')
       .eq('desti', id)
       .eq('amagat', false),
     supabase
       .from('vincles')
-      .select('id, tipus, atributs, altre:nodes!vincles_desti_fkey(id, nom, tipus, amagat)')
+      .select('id, tipus, atributs, altre:nodes!vincles_desti_fkey(id, nom, tipus, atributs, amagat)')
       .eq('origen', id)
       .eq('amagat', false),
   ]).then((r) => r.map(comprova))
@@ -214,7 +214,7 @@ export async function carregaFitxa(id) {
       .filter((v) => v.tipus !== 'mostra' && v.altre.tipus !== 'mitja')
       .map((v) => ({ ...v, sentit: 'entra' })),
   ]
-    .map((v) => ({ ...v.altre, vincle: v.id, tipus: v.tipus, sentit: v.sentit }))
+    .map((v) => ({ ...v.altre, tipusElement: v.altre.tipus, vincle: v.id, tipus: v.tipus, sentit: v.sentit }))
     .sort((a, b) => (a.nom ?? '').localeCompare(b.nom ?? '', 'ca'))
 
   return { ...node, fotos, on: on && { vincle: on.id, ...on.altre }, connectats }
@@ -282,9 +282,15 @@ export async function connecta(joId, origen, desti, paraula = '') {
   ).id
 }
 
-/** Canvia la paraula d'un vincle (buida = només connectats). */
-export async function posaParaula(vincle, paraula) {
-  comprova(await supabase.from('vincles').update({ tipus: tipusVincle(paraula) }).eq('id', vincle))
+/** Canvia com es connecten dos elements: el tipus i, entre persones, qui n'és l'origen (relacions.js). */
+export async function canviaVincle(vincle, { tipus, origen, desti }) {
+  comprova(await supabase.from('vincles').update({ tipus, ...(origen && { origen, desti }) }).eq('id', vincle))
+}
+
+/** Desa si d'una persona se'n diu 'ell' o 'ella'. Es rellegeixen els atributs per no trepitjar-ne cap. */
+export async function posaGenere(id, genere) {
+  const { atributs } = comprova(await supabase.from('nodes').select('atributs').eq('id', id).single())
+  comprova(await supabase.from('nodes').update({ atributs: { ...atributs, genere } }).eq('id', id))
 }
 
 /** Treu un vincle entre elements: s'amaga, no s'esborra. */
