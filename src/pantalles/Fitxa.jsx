@@ -3,6 +3,7 @@ import {
   afegeixFotos, amagaNota, carregaEtapes, carregaFitxa, carregaNotes, carregaPendents, creaPendent, desaElement,
   eliminaFotos, fesPrincipal, fotosCompartides, intercanviaOrdre, marcaFet, posaLloc, treuFotos,
 } from '../api'
+import { esPersona } from '../relacions'
 import { TIPUS, anysFotos, dia, nFotos, nomTipus, qui } from '../text'
 import Anota from './Anota'
 import Connectats from './Connectats'
@@ -361,6 +362,10 @@ export default function Fitxa({ jo, id, enObrir }) {
         connectats={fitxa.connectats}
         enObrir={enObrir}
         enCanviar={() => refresca('connectats')}
+        enGenere={(genere) => {
+          setFitxa((f) => ({ ...f, atributs: { ...f.atributs, genere } }))
+          setForm((f) => ({ ...f, genere }))
+        }}
       />
 
       {/* Pendents */}
@@ -448,6 +453,16 @@ export default function Fitxa({ jo, id, enObrir }) {
             </select>
           </label>
         )}
+        {esPersona(form.tipus) && (
+          <label>
+            Ell o ella
+            <select value={form.genere} onChange={(e) => setForm({ ...form, genere: e.target.value })}>
+              <option value="">—</option>
+              <option value="ell">Ell</option>
+              <option value="ella">Ella</option>
+            </select>
+          </label>
+        )}
         {CAMPS.map(([k, etiqueta, ajuda]) => (
           <label key={k}>
             {etiqueta}
@@ -504,6 +519,6 @@ function formDe(f) {
 /** Els camps de text de la fitxa que hi ha a atributs, com a text. */
 function pickCamps(atributs) {
   const camps = {}
-  for (const k of ['com_lanomena', 'quan', 'text']) camps[k] = atributs[k] ?? ''
+  for (const k of ['com_lanomena', 'quan', 'text', 'genere']) camps[k] = atributs[k] ?? ''
   return camps
 }
