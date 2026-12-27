@@ -3,8 +3,9 @@ import {
   afegeixFotos, amagaNota, carregaEtapes, carregaFitxa, carregaNotes, carregaPendents, creaPendent, desaElement,
   eliminaFotos, fesPrincipal, fotosCompartides, intercanviaOrdre, marcaFet, posaLloc, treuFotos,
 } from '../api'
-import { TIPUS, VINCLE_SENSE_PARAULA, anysFotos, dia, nFotos, nomTipus, qui } from '../text'
+import { TIPUS, anysFotos, dia, nFotos, nomTipus, qui } from '../text'
 import Anota from './Anota'
+import Connectats from './Connectats'
 import TriaElement from './TriaElement'
 import Visor from './Visor'
 
@@ -14,13 +15,6 @@ const CAMPS = [
   ['quan', 'Quan', '2013 · estiu del 2013 · quan era petita'],
 ]
 const AMB_LLOC = ['fet', 'persona', 'protagonista']
-
-/** Com es llegeix un vincle des d'aquesta fitxa. */
-function etiquetaVincle(c) {
-  if (c.tipus === 'on' && c.sentit === 'entra') return 'aquí'
-  if (c.tipus === VINCLE_SENSE_PARAULA) return null
-  return c.tipus
-}
 
 export default function Fitxa({ jo, id, enObrir }) {
   const [fitxa, setFitxa] = useState(null)
@@ -123,17 +117,17 @@ export default function Fitxa({ jo, id, enObrir }) {
     try {
       await accio()
       setTriades(null)
-      await carregaFotosFitxa()
+      await refresca('fotos')
     } catch (err) {
       setError(err)
     }
     setDesant(false)
   }
 
-  /** Només les fotos: el que s'estigui escrivint a Dades no es perd. */
-  async function carregaFotosFitxa() {
-    const { fotos } = await carregaFitxa(id)
-    setFitxa((f) => ({ ...f, fotos }))
+  /** Torna a carregar només una part ('fotos' o 'connectats'): el que s'estigui escrivint a Dades no es perd. */
+  async function refresca(part) {
+    const nova = await carregaFitxa(id)
+    setFitxa((f) => ({ ...f, [part]: nova[part] }))
   }
 
   const tria = (foto) => setTriades((t) => (t.includes(foto) ? t.filter((x) => x !== foto) : [...t, foto]))
@@ -361,22 +355,13 @@ export default function Fitxa({ jo, id, enObrir }) {
         </section>
       )}
 
-      {/* Connectats */}
-      <section>
-        <h2>Connectats</h2>
-        {fitxa.connectats.length === 0 ? (
-          <p className="ajuda">Encara cap. S'enllacen amb Anota.</p>
-        ) : (
-          <div className="xips">
-            {fitxa.connectats.map((c) => (
-              <button key={c.vincle} className="xip" onClick={() => enObrir(c.id)}>
-                {c.nom || '(sense nom)'}
-                {etiquetaVincle(c) && <small> · {etiquetaVincle(c)}</small>}
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
+      <Connectats
+        jo={jo}
+        element={fitxa}
+        connectats={fitxa.connectats}
+        enObrir={enObrir}
+        enCanviar={() => refresca('connectats')}
+      />
 
       {/* Pendents */}
       <section>

@@ -1,6 +1,7 @@
 // Totes les lectures i escriptures a Supabase, en un sol lloc.
 import exifr from 'exifr/dist/lite.esm.mjs'
 import { supabase } from './supabase'
+import { tipusVincle } from './text'
 
 const BUCKET = 'mitjans'
 
@@ -268,6 +269,27 @@ export async function fotosCompartides(nodeId, fotoIds) {
     await supabase.from('vincles').select('origen').in('origen', fotoIds).neq('desti', nodeId).eq('amagat', false),
   )
   return [...new Set(files.map((v) => v.origen))]
+}
+
+/** Connecta dos elements, sense cap nota. Retorna l'id del vincle. */
+export async function connecta(joId, origen, desti, paraula = '') {
+  return comprova(
+    await supabase
+      .from('vincles')
+      .insert({ jo: joId, origen, desti, tipus: tipusVincle(paraula) })
+      .select('id')
+      .single(),
+  ).id
+}
+
+/** Canvia la paraula d'un vincle (buida = només connectats). */
+export async function posaParaula(vincle, paraula) {
+  comprova(await supabase.from('vincles').update({ tipus: tipusVincle(paraula) }).eq('id', vincle))
+}
+
+/** Treu un vincle entre elements: s'amaga, no s'esborra. */
+export async function treuVincle(vincle) {
+  comprova(await supabase.from('vincles').update({ amagat: true }).eq('id', vincle))
 }
 
 /** Canvia el lloc d'un element (vincle 'on'). L'anterior s'amaga. llocId null = cap lloc. */

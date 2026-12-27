@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { desaNota } from '../api'
-import { VINCLE_SENSE_PARAULA, nomTipus } from '../text'
+import { nomTipus, tipusVincle } from '../text'
 import TriaElement from './TriaElement'
 
 /**
@@ -35,7 +35,7 @@ export default function Anota({ jo, element, connectats, enDesar, enCancelar }) 
         // Vincle nou si encara no hi era, o si s'hi ha posat una paraula ("hi era", "la feia a")
         vincles: enllacos
           .filter((e) => e.paraula.trim() || !jaConnectats.has(e.id))
-          .map((e) => ({ origen: element.id, desti: e.id, tipus: e.paraula.trim() || VINCLE_SENSE_PARAULA })),
+          .map((e) => ({ origen: element.id, desti: e.id, tipus: tipusVincle(e.paraula) })),
         pendent: pendent?.trim() ? { node: element.id, text: pendent.trim() } : null,
       })
       enDesar()
