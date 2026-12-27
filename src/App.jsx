@@ -5,6 +5,7 @@ import Entrar from './pantalles/Entrar'
 import Inici from './pantalles/Inici'
 import Album from './pantalles/Album'
 import Fitxa from './pantalles/Fitxa'
+import Pendents from './pantalles/Pendents'
 
 // Navegació mínima per estat (sense router): inici → fitxa → fitxa connectada → …
 export default function App() {
@@ -39,11 +40,18 @@ export default function App() {
 
   const inici = () => setVista({ nom: 'inici' })
   // D'una fitxa a una altra (connectats): es guarda d'on venim per poder tornar
+  // `origen`: la pantalla on es torna quan s'acaben les fitxes (inici o pendents)
   const obre = (id) =>
-    setVista((v) => ({ nom: 'fitxa', id, enrere: v.nom === 'fitxa' ? [...v.enrere, v.id] : [] }))
+    setVista((v) =>
+      v.nom === 'fitxa'
+        ? { nom: 'fitxa', id, enrere: [...v.enrere, v.id], origen: v.origen }
+        : { nom: 'fitxa', id, enrere: [], origen: v.nom },
+    )
   const enrere = () =>
     setVista((v) =>
-      v.enrere?.length ? { nom: 'fitxa', id: v.enrere.at(-1), enrere: v.enrere.slice(0, -1) } : { nom: 'inici' },
+      v.enrere?.length
+        ? { ...v, id: v.enrere.at(-1), enrere: v.enrere.slice(0, -1) }
+        : { nom: v.origen === 'pendents' ? 'pendents' : 'inici' },
     )
 
   return (
@@ -66,13 +74,20 @@ export default function App() {
             </button>
             <Album jo={jo} />
           </>
+        ) : vista.nom === 'pendents' ? (
+          <>
+            <button className="discret" onClick={inici}>
+              ← Inici
+            </button>
+            <Pendents jo={jo} enObrir={obre} />
+          </>
         ) : vista.nom === 'fitxa' ? (
           <>
             <div className="botons-fila navega">
               <button className="discret" onClick={enrere}>
-                ← {vista.enrere.length ? 'Enrere' : 'Inici'}
+                ← {vista.enrere.length ? 'Enrere' : vista.origen === 'pendents' ? 'Pendents' : 'Inici'}
               </button>
-              {vista.enrere.length > 0 && (
+              {(vista.enrere.length > 0 || vista.origen === 'pendents') && (
                 <button className="discret" onClick={inici}>
                   Inici
                 </button>
@@ -87,6 +102,7 @@ export default function App() {
             setCerca={setCerca}
             enObrir={obre}
             enFotos={() => setVista({ nom: 'fotos' })}
+            enPendents={() => setVista({ nom: 'pendents' })}
           />
         )}
       </main>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { carregaElements, creaElement } from '../api'
+import { carregaElements, carregaPendents, creaElement } from '../api'
 import { TIPUS, nFotos, nomTipus, normalitza } from '../text'
 
 // Compara sense espais: "cal enric" troba "Ca l'Enric".
@@ -26,14 +26,16 @@ function ordena(a, b) {
  * Inici: cercador, filtres i llista d'elements.
  * La cerca i el filtre viuen a App perquè es conservin en tornar d'una fitxa.
  */
-export default function Inici({ jo, cerca, setCerca, enObrir, enFotos }) {
+export default function Inici({ jo, cerca, setCerca, enObrir, enFotos, enPendents }) {
   const [elements, setElements] = useState(null)
   const [nou, setNou] = useState(null) // { nom, tipus }
+  const [nPendents, setNPendents] = useState(0)
   const [error, setError] = useState(null)
   const { text, filtre } = cerca
 
   useEffect(() => {
     carregaElements(jo.id).then(setElements).catch(setError)
+    carregaPendents(jo.id).then((p) => setNPendents(p.length)).catch(setError)
   }, [jo.id])
 
   const visibles = useMemo(() => {
@@ -128,6 +130,9 @@ export default function Inici({ jo, cerca, setCerca, enObrir, enFotos }) {
         <div className="botons-fila">
           <button onClick={obreNou}>+ Nou</button>
           <button onClick={enFotos}>+ Fotos</button>
+          <button className={`pendents-boto${nPendents ? ' n' : ''}`} onClick={enPendents}>
+            Pendents{nPendents > 0 && <span className="comptador-pendents">{nPendents}</span>}
+          </button>
         </div>
       )}
 
