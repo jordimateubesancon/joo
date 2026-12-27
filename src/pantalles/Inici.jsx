@@ -129,7 +129,7 @@ export default function Inici({ jo, cerca, setCerca, enObrir, enFotos, enPendent
       ) : (
         <div className="botons-fila">
           <button onClick={obreNou}>+ Nou</button>
-          <button onClick={enFotos}>+ Fotos</button>
+          <button onClick={enFotos}>Fotos</button>
           <button className={`pendents-boto${nPendents ? ' n' : ''}`} onClick={enPendents}>
             Pendents{nPendents > 0 && <span className="comptador-pendents">{nPendents}</span>}
           </button>

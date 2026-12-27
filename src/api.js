@@ -3,7 +3,6 @@ import exifr from 'exifr/dist/lite.esm.mjs'
 import { supabase } from './supabase'
 
 const BUCKET = 'mitjans'
-export const TIPUS_PORTA = ['persona', 'lloc', 'fet', 'etapa']
 
 /**
  * Identificador únic. crypto.randomUUID només existeix amb https o localhost; al mòbil, en
@@ -315,72 +314,69 @@ export async function marcaFet(id) {
   comprova(await supabase.from('pendents').update({ fet: new Date().toISOString() }).eq('id', id))
 }
 
-// ─── Fotos i portes ────────────────────────────────────────────────────────
+// ─── Fotos ─────────────────────────────────────────────────────────────────
 
-/** Fotos visibles del "jo", les més noves primer, amb la URL de la miniatura. */
+/**
+ * Totes les fotos visibles del joO, les més noves primer, amb la miniatura, la data
+ * i els elements on surten.
+ */
 export async function carregaFotos(joId) {
   const files = comprova(
     await supabase
       .from('nodes')
-      .select('id, fitxers(ruta, miniatura)')
+      .select(
+        'id, fitxers(ruta, miniatura, data_foto), ' +
+          'vincles!vincles_origen_fkey(tipus, amagat, element:nodes!vincles_desti_fkey(id, nom, amagat))',
+      )
       .eq('jo', joId)
       .eq('tipus', 'mitja')
       .eq('amagat', false)
       .order('creat', { ascending: false }),
   )
-  const fotos = files.map((n) => ({ id: n.id, ruta: n.fitxers.ruta, miniatura: n.fitxers.miniatura }))
-  const mins = await urls(fotos.map((f) => f.miniatura))
-  return fotos.map((f, i) => ({ ...f, urlMin: mins[i] }))
+  const fotos = files
+    .filter((n) => n.fitxers)
+    .map((n) => ({
+      id: n.id,
+      ...n.fitxers,
+      elements: n.vincles
+        .filter((v) => v.tipus === 'mostra' && !v.amagat && v.element && !v.element.amagat)
+        .map((v) => v.element),
+    }))
+  const [mins, grans] = await Promise.all([urls(fotos.map((f) => f.miniatura)), urls(fotos.map((f) => f.ruta))])
+  return fotos.map((f, i) => ({ ...f, urlMin: mins[i], url: grans[i] }))
 }
 
-/** Portes visibles, cadascuna amb els ids de les seves fotos en ordre. */
-export async function carregaPortes(joId) {
-  const portes = comprova(
-    await supabase
-      .from('nodes')
-      .select('id, nom, tipus, atributs, vincles!vincles_desti_fkey(origen, tipus, atributs, amagat)')
-      .eq('jo', joId)
-      .in('tipus', TIPUS_PORTA)
-      .eq('amagat', false)
-      .order('nom'),
-  )
-  return portes.map(({ vincles, ...p }) => ({
-    ...p,
-    fotoIds: vincles
-      .filter((v) => v.tipus === 'mostra' && !v.amagat)
-      .sort((a, b) => (a.atributs.ordre ?? 0) - (b.atributs.ordre ?? 0))
-      .map((v) => v.origen),
-  }))
-}
-
-/** Crea o actualitza una porta i les seves fotos (en ordre). No esborra: amaga. */
-export async function desaPorta(joId, { id, nom, tipus, nota, atributs = {} }, fotoIds) {
-  const camps = { nom, tipus, atributs: { ...atributs, nota: nota || undefined } }
-  if (id) {
-    comprova(await supabase.from('nodes').update(camps).eq('id', id))
-  } else {
-    id = comprova(
-      await supabase.from('nodes').insert({ jo: joId, ...camps }).select('id').single(),
-    ).id
+/** Puja fotos sense element (per dir després de què són). Retorna quantes han fallat. */
+export async function pujaFotos(joId, fitxers, enProgres) {
+  let errors = 0
+  for (let i = 0; i < fitxers.length; i++) {
+    try {
+      await pujaFoto(joId, fitxers[i])
+    } catch (err) {
+      console.error(err)
+      errors++
+    }
+    enProgres?.(i + 1, errors)
   }
+  return errors
+}
 
+/** Afegeix fotos a un element, al final de les seves. Les que ja hi són, no es repeteixen. */
+export async function afegeixAElement(joId, fotoIds, nodeId) {
   const actuals = comprova(
-    await supabase.from('vincles').select('id, origen, atributs').eq('desti', id).eq('tipus', 'mostra'),
+    await supabase.from('vincles').select('origen, atributs').eq('desti', nodeId).eq('tipus', 'mostra').eq('amagat', false),
   )
-  for (const v of actuals) {
-    const ordre = fotoIds.indexOf(v.origen)
-    const canvis = ordre < 0 ? { amagat: true } : { amagat: false, atributs: { ...v.atributs, ordre } }
-    comprova(await supabase.from('vincles').update(canvis).eq('id', v.id))
-  }
-  const noves = fotoIds
-    .map((origen, ordre) => ({ jo: joId, origen, desti: id, tipus: 'mostra', atributs: { ordre } }))
-    .filter((v) => !actuals.some((a) => a.origen === v.origen))
-  if (noves.length) comprova(await supabase.from('vincles').insert(noves))
+  const ja = new Set(actuals.map((v) => v.origen))
+  let ordre = actuals.length ? Math.max(...actuals.map((v) => v.atributs.ordre ?? 0)) + 1 : 0
+  const nous = fotoIds
+    .filter((f) => !ja.has(f))
+    .map((origen) => ({ jo: joId, origen, desti: nodeId, tipus: 'mostra', atributs: { ordre: ordre++ } }))
+  if (nous.length) comprova(await supabase.from('vincles').insert(nous))
 }
 
 /**
- * Elimina fotos pujades per error. Només funciona amb fotos que no són en cap porta
- * (ho comprova la base de dades). Primer les files, després els fitxers del bucket.
+ * Elimina fotos pujades per error. Només funciona amb fotos que no surten a cap element
+ * (ho comprova la base de dades, 0002). Primer les files, després els fitxers del bucket.
  */
 export async function eliminaFotos(ids) {
   const rutes = comprova(await supabase.rpc('elimina_fotos', { ids }))
@@ -390,48 +386,7 @@ export async function eliminaFotos(ids) {
   }
 }
 
-/** Amaga un node (porta o foto). Els records no s'esborren. */
-export async function amaga(nodeId) {
-  comprova(await supabase.from('nodes').update({ amagat: true }).eq('id', nodeId))
-}
-
-// ─── Converses ─────────────────────────────────────────────────────────────
-
-export async function conversesPendents(joId) {
-  return comprova(
-    await supabase
-      .from('converses')
-      .select('id, inici, presents')
-      .eq('jo', joId)
-      .eq('estat', 'pendent')
-      .order('inici', { ascending: false }),
-  )
-}
-
-export async function iniciaConversa(joId, presents) {
-  return comprova(
-    await supabase.from('converses').insert({ jo: joId, presents }).select('id').single(),
-  ).id
-}
-
-// Els esdeveniments s'envien un darrere l'altre (en cua) perquè arribin en l'ordre en què passen.
-let cuaAnotacions = Promise.resolve()
-
-/** Registre automàtic. No bloqueja la pantalla: si falla, només ho diu a la consola. */
-export function anota(conversa, tipus, objecte = null, dades = {}) {
-  cuaAnotacions = cuaAnotacions.then(async () => {
-    const { error } = await supabase.from('esdeveniments').insert({ conversa, tipus, objecte, dades })
-    if (error) console.error('No s\'ha pogut anotar', tipus, error)
-  })
-  return cuaAnotacions
-}
-
-export async function tancaConversa(id) {
-  comprova(await supabase.from('converses').update({ fi: new Date().toISOString() }).eq('id', id))
-}
-
-export async function desaComHaAnat(id, text) {
-  comprova(
-    await supabase.from('converses').update({ com_ha_anat: text, estat: 'tancada' }).eq('id', id),
-  )
+/** Amaga nodes (fotos o elements). Els records no s'esborren. */
+export async function amaga(ids) {
+  comprova(await supabase.from('nodes').update({ amagat: true }).in('id', [].concat(ids)))
 }

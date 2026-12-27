@@ -3,8 +3,8 @@ import { supabase } from './supabase'
 import { carregaJo } from './api'
 import Entrar from './pantalles/Entrar'
 import Inici from './pantalles/Inici'
-import Album from './pantalles/Album'
 import Fitxa from './pantalles/Fitxa'
+import Fotos from './pantalles/Fotos'
 import Pendents from './pantalles/Pendents'
 
 // Navegació mínima per estat (sense router): inici → fitxa → fitxa connectada → …
@@ -51,7 +51,7 @@ export default function App() {
     setVista((v) =>
       v.enrere?.length
         ? { ...v, id: v.enrere.at(-1), enrere: v.enrere.slice(0, -1) }
-        : { nom: v.origen === 'pendents' ? 'pendents' : 'inici' },
+        : { nom: ['pendents', 'fotos'].includes(v.origen) ? v.origen : 'inici' },
     )
 
   return (
@@ -72,7 +72,7 @@ export default function App() {
             <button className="discret" onClick={inici}>
               ← Inici
             </button>
-            <Album jo={jo} />
+            <Fotos jo={jo} enObrir={obre} />
           </>
         ) : vista.nom === 'pendents' ? (
           <>
@@ -85,9 +85,9 @@ export default function App() {
           <>
             <div className="botons-fila navega">
               <button className="discret" onClick={enrere}>
-                ← {vista.enrere.length ? 'Enrere' : vista.origen === 'pendents' ? 'Pendents' : 'Inici'}
+                ← {vista.enrere.length ? 'Enrere' : { pendents: 'Pendents', fotos: 'Fotos' }[vista.origen] ?? 'Inici'}
               </button>
-              {(vista.enrere.length > 0 || vista.origen === 'pendents') && (
+              {(vista.enrere.length > 0 || vista.origen !== 'inici') && (
                 <button className="discret" onClick={inici}>
                   Inici
                 </button>

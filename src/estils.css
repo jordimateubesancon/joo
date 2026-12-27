@@ -60,72 +60,28 @@ label > input, label > select, label > textarea { margin-top: 0.3em; }
 }
 .capcalera nav { display: flex; gap: 0.4em; }
 
-.llista-portes { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5em; }
-.llista-portes li {
-  display: flex; justify-content: space-between; align-items: center; gap: 1em;
-  background: #fff; border: 1px solid var(--vora); border-radius: 10px; padding: 0.6em 0.8em;
-}
-.preparacio .llista-portes li { padding: 0; }
-.preparacio .llista-portes li.triada { border-color: var(--accent); }
-button.porta {
-  width: 100%; display: flex; align-items: center; gap: 0.8em; text-align: left;
-  border: none; background: none; padding: 0.8em;
-}
-button.porta .num {
-  flex: none; width: 2em; height: 2em; border-radius: 50%; display: grid; place-content: center;
-  border: 2px solid var(--vora); font-weight: bold; color: var(--accent);
-}
-.triada button.porta .num { border-color: var(--accent); }
-
-.editor-porta {
-  position: sticky; top: 0; z-index: 1; background: var(--fons);
-  padding-bottom: 0.8em; border-bottom: 1px solid var(--vora);
-}
-
 .graella { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
 .graella .foto { position: relative; padding: 0; border: 3px solid transparent; aspect-ratio: 1; overflow: hidden; min-height: 0; }
 .graella .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .graella .foto.triada { border-color: var(--accent); }
 .graella div.foto { border-radius: 10px; }
-.graella .amaga-foto {
-  position: absolute; right: 4px; bottom: 4px; min-height: 0; padding: 0.2em 0.6em;
-  font-size: 0.8rem; border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.85); color: var(--suau);
-}
 .graella .num {
   position: absolute; top: 4px; left: 4px; background: var(--accent); color: #fff;
   border-radius: 50%; width: 1.6em; height: 1.6em; display: grid; place-content: center; font-weight: bold;
 }
 
-/* Conversa: pantalla compartida */
-.conversa {
-  position: fixed; inset: 0; background: #000;
-  display: flex; align-items: center; justify-content: center;
-  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-}
+/* Foto gran (visor) */
 .foto-gran { width: 100%; height: 100%; object-fit: contain; animation: apareix 0.6s ease; }
 @keyframes apareix { from { opacity: 0; } to { opacity: 1; } }
 
-.botons-conversa {
-  position: absolute; left: 0; right: 0; bottom: 0;
-  display: flex; gap: 1em; justify-content: center;
-  padding: 1em max(1em, env(safe-area-inset-right)) max(1em, env(safe-area-inset-bottom)) max(1em, env(safe-area-inset-left));
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
-}
-.botons-conversa button {
-  flex: 1; max-width: 18rem; min-height: 72px; font-size: 1.3rem;
-  background: rgba(255, 255, 255, 0.88); border: none; border-radius: 16px;
-}
 .acaba {
   position: absolute; top: max(0.5em, env(safe-area-inset-top)); right: max(0.5em, env(safe-area-inset-right));
   width: 52px; height: 52px; min-height: 0; padding: 0; border-radius: 50%;
   background: rgba(255, 255, 255, 0.25); border: none; color: #fff; font-size: 1.6rem;
 }
 
-/* Eliminar fotos */
+/* Fotos */
 button.perill { background: #a3261b; border-color: #a3261b; color: #fff; }
-.graella .foto.perill { border-color: #a3261b; }
-.graella .foto.perill .num { background: #a3261b; }
-.graella .foto:disabled { opacity: 0.4; }
 .graella .etiqueta {
   position: absolute; left: 4px; bottom: 4px; padding: 0.1em 0.4em; border-radius: 6px;
   font-size: 0.75rem; background: rgba(255, 255, 255, 0.9); color: var(--suau);
@@ -217,3 +173,17 @@ button.petit { min-height: 36px; padding: 0.2em 0.8em; font-size: 0.9rem; }
 .pendents-pantalla .pendents { margin-top: 1em; }
 .pendents li .xip { margin-top: 0.3em; }
 button.proposta { min-height: 36px; padding: 0.2em 0; color: var(--accent); font-size: 0.95rem; }
+
+/* Prototip 2 · Fotos */
+.fotos h1 { font-size: 1.7rem; margin: 0.3em 0 0.6em; }
+label.boto.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+.fotos .filtres { margin: 0.6em 0; }
+.accions-triades { position: sticky; top: 0; z-index: 2; background: var(--fons); padding: 0.5em 0; border-bottom: 1px solid var(--vora); margin-bottom: 0.6em; }
+.foto-casella { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.foto-casella .foto { width: 100%; }
+.foto-casella.triada .foto { border-color: var(--accent); }
+.foto-casella .amplia {
+  position: absolute; top: 4px; right: 4px; min-height: 0; width: 34px; height: 34px; padding: 0;
+  border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.85); font-size: 1rem;
+}
+.de-qui { font-size: 0.75rem; color: var(--suau); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

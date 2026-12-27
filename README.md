@@ -3,13 +3,13 @@
 Una app per conversar, mirant fotos, amb una persona diagnosticada d'Alzheimer.
 La protagonista mai la fa servir sola: és una excusa per passar una estona junts.
 
-**Estat: prototip 1** — pantalla de conversa amb fotos pujades a mà, sense agent.
-Volem saber si l'app fa la conversa més fàcil o més rica que mirar junts la galeria del mòbil o un àlbum.
+**Estat: prototip 2 · àlbum navegable** — joO acompanya la conversa amb tres gestos: buscar, navegar i anotar.
 
-- Àlbum: pujar fotos i agrupar-les en **portes** (Cadaqués, la tieta Pepa, la fàbrica…), amb una nota de "què evitar".
-- Preparació: triar 2–3 portes abans de la conversa.
-- Conversa: una foto a pantalla completa i dos botons, **apunta** (una altra foto de la porta) i **una altra porta**.
-- "Com ha anat?": un text lliure. L'app també anota sola què s'ha mirat.
+- Inici: cercador (sense accents), filtres per tipus i llista d'elements (persones, etapes, llocs, fets, sabers).
+- Fitxa: fotos a pantalla completa, on, connectats, dades (com l'anomena ella, quan, la recepta…), notes i pendents.
+- Anota: una nota (i si ho ha dit ella), enllaçar o crear elements al moment, deixar un pendent.
+- Fotos: pujar-ne moltes i dir després de què són. La data i el GPS es llegeixen de la foto i només es proposen.
+- Pendents: el que queda per fer, amb el seu element.
 
 Stack: React (Vite) + Supabase (Postgres, autenticació, fitxers privats). Llicència: AGPL-3.0.
 
@@ -24,7 +24,7 @@ Stack: React (Vite) + Supabase (Postgres, autenticació, fitxers privats). Llic�
 4. **Authentication → Users → Add user → Create new user**: un usuari per persona (correu + contrasenya, *Auto Confirm User* marcat).
 5. **SQL Editor** → edita i executa `supabase/seed.sql` (nom de la protagonista i correus dels membres).
 
-> Al prototip 1 s'entra amb correu i contrasenya. El correu que Supabase porta de sèrie només envia a l'equip del projecte, així que l'enllaç màgic necessitaria un servidor de correu propi (SMTP). Arribarà amb les invitacions.
+> S'entra amb correu i contrasenya. El correu que Supabase porta de sèrie només envia a l'equip del projecte, així que l'enllaç màgic necessitaria un servidor de correu propi (SMTP). Arribarà amb les invitacions.
 
 > El pla gratuït pausa el projecte després de 7 dies amb poca activitat. Avisa per correu, no es perd res i es reprèn amb un clic des del tauler.
 
@@ -46,12 +46,12 @@ npm run dev
 
 ```
 supabase/migrations/0001_prototip1.sql   taules, permisos (RLS) i bucket privat "mitjans"
-supabase/migrations/0002_eliminar_fotos.sql  eliminar fotos pujades per error (només si no són en cap porta)
+supabase/migrations/0002_eliminar_fotos.sql  eliminar fotos pujades per error (només si no surten a cap element)
 supabase/migrations/0003_prototip2.sql   prototip 2: notes, pendents i metadades de foto
 supabase/migrations/0004_noms_membres.sql  nom de cada membre (qui ha escrit cada nota)
 supabase/seed.sql                        alta a mà d'un "jo" i els seus membres
 src/api.js                               totes les crides a Supabase
-src/pantalles/                           Entrar · Album · Preparacio · Conversa · ComHaAnat
+src/pantalles/                           Entrar · Inici · Fitxa · Anota · Fotos · Pendents · Visor · TriaElement
 ```
 
-Principis: l'opció més simple (el que és complex porta la justificació al costat) i els records no s'esborren (com a màxim, s'amaguen). Només es pot eliminar una foto pujada per error que no sigui en cap porta.
+Principis: l'opció més simple (el que és complex porta la justificació al costat) i els records no s'esborren (com a màxim, s'amaguen). Només es pot eliminar una foto pujada per error que no surti a cap element.
