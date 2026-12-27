@@ -5,6 +5,19 @@ import { supabase } from './supabase'
 const BUCKET = 'mitjans'
 export const TIPUS_PORTA = ['persona', 'lloc', 'fet', 'etapa']
 
+/**
+ * Identificador únic. crypto.randomUUID només existeix amb https o localhost; al mòbil, en
+ * proves per la xarxa local (http://192.168…), es fa amb getRandomValues, que sempre hi és.
+ */
+function nouId() {
+  if (crypto.randomUUID) return crypto.randomUUID()
+  const b = crypto.getRandomValues(new Uint8Array(16))
+  b[6] = (b[6] & 0x0f) | 0x40 // versió 4
+  b[8] = (b[8] & 0x3f) | 0x80 // variant
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+}
+
 function comprova({ data, error }) {
   if (error) throw error
   return data
@@ -86,7 +99,7 @@ async function metadades(fitxer) {
 
 /** Puja una foto: gran (~2000 px) + miniatura (~400 px) + fila a fitxers + node 'mitja'. Retorna l'id del node. */
 export async function pujaFoto(joId, fitxer) {
-  const id = crypto.randomUUID()
+  const id = nouId()
   const [meta, gran, petita] = await Promise.all([
     metadades(fitxer),
     redimensiona(fitxer, 2000),
@@ -268,7 +281,7 @@ export async function carregaNotes(nodeId) {
  * ⚖️ Crides seguides, sense transacció: si una falla a mitges, el que ja s'ha desat es queda.
  */
 export async function desaNota(joId, { text, hoDiuElla, sobre, vincles = [], pendent = null }) {
-  const id = crypto.randomUUID()
+  const id = nouId()
   comprova(await supabase.from('notes').insert({ id, jo: joId, text, ho_diu_ella: hoDiuElla }))
   comprova(await supabase.from('notes_sobre').insert(sobre.map((node) => ({ nota: id, node }))))
   if (vincles.length)
