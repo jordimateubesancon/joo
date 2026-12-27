@@ -14,11 +14,24 @@ const ICONES = {
 
 const posTipus = (e) => TIPUS.findIndex((t) => t.u === nomTipus(e.tipus))
 
-function Rodona({ element, url, compta }) {
+/** Un grup es veu amb les cares dels seus: abans les fotos que un número. */
+function Mosaic({ membres }) {
+  const amb = membres.filter((m) => m.urlMin).slice(0, 4)
+  if (!amb.length) return <Rodona element={membres[0]} />
+  return (
+    <span className={`rodona mosaic de${amb.length}`}>
+      {amb.map((m) => (
+        <img key={m.id} src={m.urlMin} alt="" draggable={false} />
+      ))}
+    </span>
+  )
+}
+
+function Rodona({ element, url, resta }) {
   return (
     <span className="rodona">
-      {compta ? (
-        <strong>{compta}</strong>
+      {resta ? (
+        <strong>+{resta}</strong>
       ) : (url ?? element.urlMin) ? (
         <img src={url ?? element.urlMin} alt="" draggable={false} />
       ) : (
@@ -32,7 +45,8 @@ function Rodona({ element, url, compta }) {
 
 /**
  * Vista graf: un element al centre i els seus connectats al voltant. Tocar-ne un el porta
- * al centre; tocar el centre n'obre la fitxa. S'obre amb la protagonista.
+ * al centre; tocar el centre n'obre la fitxa. Si n'hi ha molts, van per grups (fills, amics, llocs…):
+ * cada toc baixa un nivell. S'obre amb la protagonista.
  * El camí viu a App perquè es conservi en tornar d'una fitxa.
  */
 export default function Graf({ jo, cami, setCami, enObrir }) {
@@ -116,7 +130,7 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
             {i > 0 && <span aria-hidden="true">›</span>}
             <button onClick={() => ves(p)} aria-current={p === pas ? 'page' : undefined}>
               {i === 0 && <Rodona element={arrel} />}
-              {nomPas(p, perId)}
+              {nomPas(p, dades.elements, dades.vincles)}
             </button>
           </span>
         ))}
@@ -141,14 +155,18 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
                 }}
                 onClick={() => (n.esCentre ? enObrir(n.pas) : ves(n.pas))}
               >
-                <Rodona
-                  element={n.element}
-                  compta={n.compta}
-                  url={n.esCentre && fotoGran?.id === n.pas ? fotoGran.url : undefined}
-                />
+                {n.membres ? (
+                  <Mosaic membres={n.membres} />
+                ) : (
+                  <Rodona
+                    element={n.element}
+                    resta={n.resta}
+                    url={n.esCentre && fotoGran?.id === n.pas ? fotoGran.url : undefined}
+                  />
+                )}
                 <span className="nom">{n.nom ?? (n.element.nom || '(sense nom)')}</span>
                 {n.esCentre ? (
-                  <small>{grup ? nomPas(pas, perId) : 'Obre la fitxa'}</small>
+                  <small>{grup ? nomPas(pas, dades.elements, dades.vincles) : 'Obre la fitxa'}</small>
                 ) : (
                   n.vincle && (d.gran || voltant.length <= 8) && <small>{n.vincle}</small>
                 )}
