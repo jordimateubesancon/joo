@@ -1,4 +1,5 @@
 // Totes les lectures i escriptures a Supabase, en un sol lloc.
+import exifr from 'exifr/dist/lite.esm.mjs'
 import { supabase } from './supabase'
 
 const BUCKET = 'mitjans'
@@ -58,10 +59,39 @@ async function redimensiona(fitxer, max) {
   )
 }
 
+/** "2013-08-10T13:45:00": l'hora de la càmera, sense zona (com la desa la foto). */
+function horaLocal(d) {
+  const z = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`
+}
+
+/**
+ * Data i GPS de la foto original, si n'hi ha (EXIF). S'han de llegir abans de redimensionar:
+ * el canvas les perd. ⚖️ Al navegador, sense servei extern. Si falla, la foto es puja igual.
+ */
+async function metadades(fitxer) {
+  try {
+    const m = await exifr.parse(fitxer, { tiff: true, exif: true, gps: true, interop: false, ifd1: false })
+    const data = m?.DateTimeOriginal ?? m?.CreateDate
+    return {
+      data_foto: data instanceof Date && !isNaN(data) ? horaLocal(data) : null,
+      lat: Number.isFinite(m?.latitude) ? m.latitude : null,
+      lon: Number.isFinite(m?.longitude) ? m.longitude : null,
+    }
+  } catch (err) {
+    console.warn('No s\'han pogut llegir les metadades', err)
+    return {}
+  }
+}
+
 /** Puja una foto: gran (~2000 px) + miniatura (~400 px) + fila a fitxers + node 'mitja'. Retorna l'id del node. */
 export async function pujaFoto(joId, fitxer) {
   const id = crypto.randomUUID()
-  const [gran, petita] = await Promise.all([redimensiona(fitxer, 2000), redimensiona(fitxer, 400)])
+  const [meta, gran, petita] = await Promise.all([
+    metadades(fitxer),
+    redimensiona(fitxer, 2000),
+    redimensiona(fitxer, 400),
+  ])
   const ruta = `${joId}/${id}.jpg`
   const miniatura = `${joId}/${id}_min.jpg`
   const opcions = { contentType: 'image/jpeg', upsert: false }
@@ -72,7 +102,7 @@ export async function pujaFoto(joId, fitxer) {
   const f = comprova(
     await supabase
       .from('fitxers')
-      .insert({ id, jo: joId, ruta, miniatura, tipus: 'foto', mida: gran.size })
+      .insert({ id, jo: joId, ruta, miniatura, tipus: 'foto', mida: gran.size, ...meta })
       .select('id')
       .single(),
   )

@@ -46,3 +46,16 @@ export function dia(moment) {
 
 /** Tipus de vincle per defecte quan no s'hi posa cap paraula (no es mostra). */
 export const VINCLE_SENSE_PARAULA = 'connectat'
+
+/** Data d'una foto: "10 d'ag. 2013". data_foto ve sense zona ("2013-08-10T13:45:00"). */
+export function diaFoto(dataFoto) {
+  return new Date(dataFoto).toLocaleDateString('ca', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** Anys de les fotos que en tenen: "2013", "2013–2015", o null. Per proposar el Quan. */
+export function anysFotos(fotos) {
+  const anys = fotos.filter((f) => f.data_foto).map((f) => Number(f.data_foto.slice(0, 4)))
+  if (!anys.length) return null
+  const [a, b] = [Math.min(...anys), Math.max(...anys)]
+  return a === b ? String(a) : `${a}–${b}`
+}

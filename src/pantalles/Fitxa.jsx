@@ -3,7 +3,7 @@ import {
   afegeixFotos, amagaNota, carregaEtapes, carregaFitxa, carregaNotes, carregaPendents, creaPendent, desaElement,
   intercanviaOrdre, marcaFet, posaLloc,
 } from '../api'
-import { VINCLE_SENSE_PARAULA, dia, nFotos, nomTipus, qui } from '../text'
+import { VINCLE_SENSE_PARAULA, anysFotos, dia, nFotos, nomTipus, qui } from '../text'
 import Anota from './Anota'
 import TriaElement from './TriaElement'
 import Visor from './Visor'
@@ -352,6 +352,12 @@ export default function Fitxa({ jo, id, enObrir }) {
           <label key={k}>
             {etiqueta}
             <input value={form[k] ?? ''} placeholder={ajuda} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+            {/* Les fotos només proposen la data: no s'imposa */}
+            {k === 'quan' && !form.quan && anysFotos(fitxa.fotos) && (
+              <button type="button" className="discret proposta" onClick={() => setForm({ ...form, quan: anysFotos(fitxa.fotos) })}>
+                Les fotos són del {anysFotos(fitxa.fotos)}: posa-ho
+              </button>
+            )}
           </label>
         ))}
         {fitxa.tipus === 'saber' && (

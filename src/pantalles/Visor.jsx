@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { diaFoto } from '../text'
 
 /**
  * Fotos a pantalla completa. Lliscar (o fletxes del teclat) per passar; × per tancar.
@@ -37,9 +38,11 @@ export default function Visor({ fotos, inici = 0, enTancar }) {
       onPointerCancel={() => (x0.current = null)}
     >
       <img key={foto.id} className="foto-gran" src={foto.url} alt="" draggable="false" />
-      {n > 1 && (
+      {(n > 1 || foto.data_foto) && (
         <span className="comptador">
-          {i + 1} / {n}
+          {foto.data_foto && diaFoto(foto.data_foto)}
+          {foto.data_foto && n > 1 && ' · '}
+          {n > 1 && `${i + 1} / ${n}`}
         </span>
       )}
       <button className="acaba" aria-label="Tanca" onClick={enTancar} onPointerDown={(e) => e.stopPropagation()}>
