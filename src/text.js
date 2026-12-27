@@ -33,6 +33,16 @@ export function normalitza(text) {
     .trim()
 }
 
+/** Etapes per ordre de vida (les que no en tenen, al final); la resta, per nom. */
+export function ordena(a, b) {
+  if (a.tipus === 'etapa' && b.tipus === 'etapa') {
+    const oa = a.atributs.ordre ?? Infinity
+    const ob = b.atributs.ordre ?? Infinity
+    if (oa !== ob) return oa - ob
+  }
+  return (a.nom ?? '').localeCompare(b.nom ?? '', 'ca')
+}
+
 /** "Jordi", o "algú" si el membre encara no té nom (0004). */
 export function qui(jo, autor) {
   if (!autor) return 'algú'

@@ -6,6 +6,7 @@ La protagonista mai la fa servir sola: és una excusa per passar una estona junt
 **Estat: prototip 2 · àlbum navegable** — joO acompanya la conversa amb tres gestos: buscar, navegar i anotar.
 
 - Inici: cercador (sense accents), filtres per tipus i llista d'elements (persones, etapes, llocs, fets, sabers).
+- Graf: la protagonista al centre i els seus connectats al voltant; tocar-ne un el porta al centre. Una casella a la fitxa treu un element del graf.
 - Fitxa: fotos a pantalla completa, on, connectats, dades (com l'anomena ella, quan, la recepta…), notes i pendents.
 - Anota: una nota (i si ho ha dit ella), enllaçar o crear elements al moment, deixar un pendent.
 - Fotos: pujar-ne moltes i dir després de què són. La data i el GPS es llegeixen de la foto i només es proposen.
@@ -51,7 +52,8 @@ supabase/migrations/0003_prototip2.sql   prototip 2: notes, pendents i metadades
 supabase/migrations/0004_noms_membres.sql  nom de cada membre (qui ha escrit cada nota)
 supabase/seed.sql                        alta a mà d'un "jo" i els seus membres
 src/api.js                               totes les crides a Supabase
-src/pantalles/                           Entrar · Inici · Fitxa · Anota · Fotos · Pendents · Visor · TriaElement
+src/graf.js                              càlculs de la vista graf (qui surt al voltant i on)
+src/pantalles/                           Entrar · Inici · Graf · Fitxa · Anota · Fotos · Pendents · Visor · TriaElement
 ```
 
 Principis: l'opció més simple (el que és complex porta la justificació al costat) i els records no s'esborren (com a màxim, s'amaguen). Només es pot eliminar una foto pujada per error que no surti a cap element.

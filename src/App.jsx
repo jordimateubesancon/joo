@@ -5,6 +5,7 @@ import Entrar from './pantalles/Entrar'
 import Inici from './pantalles/Inici'
 import Fitxa from './pantalles/Fitxa'
 import Fotos from './pantalles/Fotos'
+import Graf from './pantalles/Graf'
 import Pendents from './pantalles/Pendents'
 
 // Navegació mínima per estat (sense router): inici → fitxa → fitxa connectada → …
@@ -15,6 +16,8 @@ export default function App() {
   const [vista, setVista] = useState({ nom: 'inici' })
   // La cerca es conserva en anar i tornar d'una fitxa
   const [cerca, setCerca] = useState({ text: '', filtre: 'tot' })
+  // El camí del graf, també
+  const [cami, setCami] = useState([])
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSessio(data.session))
@@ -40,7 +43,7 @@ export default function App() {
 
   const inici = () => setVista({ nom: 'inici' })
   // D'una fitxa a una altra (connectats): es guarda d'on venim per poder tornar
-  // `origen`: la pantalla on es torna quan s'acaben les fitxes (inici o pendents)
+  // `origen`: la pantalla on es torna quan s'acaben les fitxes (inici, graf, fotos o pendents)
   const obre = (id) =>
     setVista((v) =>
       v.nom === 'fitxa'
@@ -51,7 +54,7 @@ export default function App() {
     setVista((v) =>
       v.enrere?.length
         ? { ...v, id: v.enrere.at(-1), enrere: v.enrere.slice(0, -1) }
-        : { nom: ['pendents', 'fotos'].includes(v.origen) ? v.origen : 'inici' },
+        : { nom: ['pendents', 'fotos', 'graf'].includes(v.origen) ? v.origen : 'inici' },
     )
 
   return (
@@ -74,6 +77,13 @@ export default function App() {
             </button>
             <Fotos jo={jo} enObrir={obre} />
           </>
+        ) : vista.nom === 'graf' ? (
+          <>
+            <button className="discret" onClick={inici}>
+              ← Inici
+            </button>
+            <Graf jo={jo} cami={cami} setCami={setCami} enObrir={obre} />
+          </>
         ) : vista.nom === 'pendents' ? (
           <>
             <button className="discret" onClick={inici}>
@@ -85,7 +95,7 @@ export default function App() {
           <>
             <div className="botons-fila navega">
               <button className="discret" onClick={enrere}>
-                ← {vista.enrere.length ? 'Enrere' : { pendents: 'Pendents', fotos: 'Fotos' }[vista.origen] ?? 'Inici'}
+                ← {vista.enrere.length ? 'Enrere' : { pendents: 'Pendents', fotos: 'Fotos', graf: 'Graf' }[vista.origen] ?? 'Inici'}
               </button>
               {(vista.enrere.length > 0 || vista.origen !== 'inici') && (
                 <button className="discret" onClick={inici}>
@@ -101,6 +111,10 @@ export default function App() {
             cerca={cerca}
             setCerca={setCerca}
             enObrir={obre}
+            enGraf={() => {
+              setCami([]) // des de l'Inici, sempre comença per la protagonista
+              setVista({ nom: 'graf' })
+            }}
             enFotos={() => setVista({ nom: 'fotos' })}
             enPendents={() => setVista({ nom: 'pendents' })}
           />

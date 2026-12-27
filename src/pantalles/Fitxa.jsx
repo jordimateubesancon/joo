@@ -84,6 +84,24 @@ export default function Fitxa({ jo, id, enObrir }) {
     setDesant(false)
   }
 
+  /** Es desa al moment, sense tocar el que s'estigui escrivint a Dades. */
+  async function canviaGraf(amagat) {
+    const atributs = { ...fitxa.atributs }
+    if (amagat) atributs.no_graf = true
+    else delete atributs.no_graf
+    const posa = (a) => {
+      setFitxa((f) => ({ ...f, atributs: a }))
+      setEtapes((es) => es.map((e) => (e.id === id ? { ...e, atributs: a } : e)))
+    }
+    posa(atributs) // la casella respon de seguida; si no es pot desar, es desfà
+    try {
+      await desaElement(id, { nom: fitxa.nom, atributs })
+    } catch (err) {
+      posa(fitxa.atributs)
+      setError(err)
+    }
+  }
+
   async function puja(e) {
     const llista = [...e.target.files]
     e.target.value = ''
@@ -397,6 +415,16 @@ export default function Fitxa({ jo, id, enObrir }) {
           </div>
         )}
       </form>
+
+      {fitxa.tipus !== 'protagonista' && (
+        <section>
+          <label className="casella">
+            <input type="checkbox" checked={!!fitxa.atributs.no_graf} onChange={(e) => canviaGraf(e.target.checked)} />
+            No surt al graf
+          </label>
+          <p className="ajuda">Es continua trobant amb el cercador i als connectats.</p>
+        </section>
+      )}
     </div>
   )
 }
