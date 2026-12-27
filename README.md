@@ -1,4 +1,4 @@
-# jo
+# joO
 
 Una app per conversar, mirant fotos, amb una persona diagnosticada d'Alzheimer.
 La protagonista mai la fa servir sola: és una excusa per passar una estona junts.
@@ -7,7 +7,7 @@ La protagonista mai la fa servir sola: és una excusa per passar una estona junt
 
 - Inici: cercador (sense accents), filtres per tipus i llista d'elements (persones, etapes, llocs, fets, sabers).
 - Graf: la protagonista al centre i els seus connectats al voltant; tocar-ne un el porta al centre. Una casella a la fitxa treu un element del graf.
-- Fitxa: fotos a pantalla completa, on, connectats, dades (com l'anomena ella, quan, la recepta…), notes i pendents.
+- Fitxa: fotos a pantalla completa (triar la principal, treure'n o eliminar-ne), on, connectats, dades (com l'anomena ella, quan, la recepta…), notes i pendents.
 - Anota: una nota (i si ho ha dit ella), enllaçar o crear elements al moment, deixar un pendent.
 - Fotos: pujar-ne moltes i dir després de què són. La data i el GPS es llegeixen de la foto i només es proposen.
 - Pendents: el que queda per fer, amb el seu element.
