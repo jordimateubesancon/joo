@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { carregaElements, carregaPendents, creaElement } from '../api'
-import { TIPUS, nFotos, nomTipus, normalitza } from '../text'
+import { TIPUS, nFotos, nomTipus, normalitza, ordena } from '../text'
 
 // Compara sense espais: "cal enric" troba "Ca l'Enric".
 const compacte = (t) => normalitza(t).replace(/ /g, '')
@@ -12,21 +12,11 @@ function delFiltre(e, filtre) {
   return e.tipus === filtre
 }
 
-/** Etapes per ordre de vida (les que no en tenen, al final); la resta, per nom. */
-function ordena(a, b) {
-  if (a.tipus === 'etapa' && b.tipus === 'etapa') {
-    const oa = a.atributs.ordre ?? Infinity
-    const ob = b.atributs.ordre ?? Infinity
-    if (oa !== ob) return oa - ob
-  }
-  return (a.nom ?? '').localeCompare(b.nom ?? '', 'ca')
-}
-
 /**
  * Inici: cercador, filtres i llista d'elements.
  * La cerca i el filtre viuen a App perquè es conservin en tornar d'una fitxa.
  */
-export default function Inici({ jo, cerca, setCerca, enObrir, enFotos, enPendents }) {
+export default function Inici({ jo, cerca, setCerca, enObrir, enGraf, enFotos, enPendents }) {
   const [elements, setElements] = useState(null)
   const [nou, setNou] = useState(null) // { nom, tipus }
   const [nPendents, setNPendents] = useState(0)
@@ -129,6 +119,7 @@ export default function Inici({ jo, cerca, setCerca, enObrir, enFotos, enPendent
       ) : (
         <div className="botons-fila">
           <button onClick={obreNou}>+ Nou</button>
+          <button onClick={enGraf}>Graf</button>
           <button onClick={enFotos}>Fotos</button>
           <button className={`pendents-boto${nPendents ? ' n' : ''}`} onClick={enPendents}>
             Pendents{nPendents > 0 && <span className="comptador-pendents">{nPendents}</span>}

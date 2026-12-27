@@ -127,7 +127,7 @@ export async function pujaFoto(joId, fitxer) {
 
 /**
  * Tots els elements visibles del joO (no les fotos), cadascun amb la miniatura de la
- * seva primera foto. ⚖️ Es carreguen tots i el cercador filtra al navegador.
+ * seva primera foto (`foto` n'és la ruta gran). ⚖️ Es carreguen tots i el cercador filtra al navegador.
  */
 export async function carregaElements(joId) {
   const files = comprova(
@@ -135,7 +135,7 @@ export async function carregaElements(joId) {
       .from('nodes')
       .select(
         'id, nom, tipus, atributs, ' +
-          'vincles!vincles_desti_fkey(tipus, atributs, amagat, foto:nodes!vincles_origen_fkey(amagat, fitxers(miniatura)))',
+          'vincles!vincles_desti_fkey(tipus, atributs, amagat, foto:nodes!vincles_origen_fkey(amagat, fitxers(ruta, miniatura)))',
       )
       .eq('jo', joId)
       .neq('tipus', 'mitja')
@@ -145,10 +145,22 @@ export async function carregaElements(joId) {
     const fotos = vincles
       .filter((v) => v.tipus === 'mostra' && !v.amagat && v.foto && !v.foto.amagat && v.foto.fitxers)
       .sort((a, b) => (a.atributs.ordre ?? 0) - (b.atributs.ordre ?? 0))
-    return { ...e, nFotos: fotos.length, miniatura: fotos[0]?.foto.fitxers.miniatura ?? null }
+    return { ...e, nFotos: fotos.length, miniatura: fotos[0]?.foto.fitxers.miniatura ?? null, foto: fotos[0]?.foto.fitxers.ruta ?? null }
   })
   const mins = await urls(elements.map((e) => e.miniatura))
   return elements.map((e, i) => ({ ...e, urlMin: mins[i] ?? null }))
+}
+
+/** Tots els vincles visibles entre elements del joO (no els de les fotos), per a la vista graf. */
+export async function carregaVincles(joId) {
+  return comprova(
+    await supabase
+      .from('vincles')
+      .select('origen, desti, tipus')
+      .eq('jo', joId)
+      .neq('tipus', 'mostra')
+      .eq('amagat', false),
+  )
 }
 
 /** Crea un element (nom + tipus) i en retorna l'id. */
