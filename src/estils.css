@@ -115,6 +115,7 @@ button.element img, button.element .sense-foto {
 .fitxa section { margin: 1.2em 0; }
 .fitxa .graella { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .fitxa .graella .foto { border: none; border-radius: 10px; }
+.fitxa .graella .foto.triada { border: 4px solid var(--accent); }
 .fotos-accions { align-items: center; margin-top: 0.6em; }
 label.boto { display: inline-flex; align-items: center; margin: 0; }
 .ordre { align-items: center; }

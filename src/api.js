@@ -201,7 +201,7 @@ export async function carregaFitxa(id) {
   const fotos = visibles(entrants)
     .filter((v) => v.tipus === 'mostra' && v.altre.fitxers)
     .sort((a, b) => (a.atributs.ordre ?? 0) - (b.atributs.ordre ?? 0))
-    .map((v) => ({ vincle: v.id, id: v.altre.id, ordre: v.atributs.ordre ?? 0, ...v.altre.fitxers }))
+    .map((v) => ({ vincle: v.id, id: v.altre.id, ordre: v.atributs.ordre ?? 0, atributs: v.atributs, ...v.altre.fitxers }))
   const [mins, grans] = await Promise.all([urls(fotos.map((f) => f.miniatura)), urls(fotos.map((f) => f.ruta))])
   fotos.forEach((f, i) => Object.assign(f, { urlMin: mins[i], url: grans[i] }))
 
@@ -213,7 +213,7 @@ export async function carregaFitxa(id) {
       .filter((v) => v.tipus !== 'mostra' && v.altre.tipus !== 'mitja')
       .map((v) => ({ ...v, sentit: 'entra' })),
   ]
-    .map((v) => ({ vincle: v.id, tipus: v.tipus, sentit: v.sentit, ...v.altre }))
+    .map((v) => ({ ...v.altre, vincle: v.id, tipus: v.tipus, sentit: v.sentit }))
     .sort((a, b) => (a.nom ?? '').localeCompare(b.nom ?? '', 'ca'))
 
   return { ...node, fotos, on: on && { vincle: on.id, ...on.altre }, connectats }
@@ -242,6 +242,32 @@ export async function afegeixFotos(joId, nodeId, fitxers, ordreInicial, enProgre
     enProgres?.(i + 1, errors)
   }
   return errors
+}
+
+/** Fa que una foto sigui la principal de l'element: la posa davant de totes. */
+export async function fesPrincipal(foto, fotos) {
+  const ordre = Math.min(...fotos.map((f) => f.ordre)) - 1
+  comprova(await supabase.from('vincles').update({ atributs: { ...foto.atributs, ordre } }).eq('id', foto.vincle))
+}
+
+/** Treu fotos d'un element (s'amaga el vincle). Les fotos es queden a "Fotos". */
+export async function treuFotos(nodeId, fotoIds) {
+  comprova(
+    await supabase
+      .from('vincles')
+      .update({ amagat: true })
+      .eq('desti', nodeId)
+      .eq('tipus', 'mostra')
+      .in('origen', fotoIds),
+  )
+}
+
+/** De les fotos donades, les que també surten a algun altre element (aquestes no es poden eliminar). */
+export async function fotosCompartides(nodeId, fotoIds) {
+  const files = comprova(
+    await supabase.from('vincles').select('origen').in('origen', fotoIds).neq('desti', nodeId).eq('amagat', false),
+  )
+  return [...new Set(files.map((v) => v.origen))]
 }
 
 /** Canvia el lloc d'un element (vincle 'on'). L'anterior s'amaga. llocId null = cap lloc. */

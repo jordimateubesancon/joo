@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   afegeixFotos, amagaNota, carregaEtapes, carregaFitxa, carregaNotes, carregaPendents, creaPendent, desaElement,
-  intercanviaOrdre, marcaFet, posaLloc,
+  eliminaFotos, fesPrincipal, fotosCompartides, intercanviaOrdre, marcaFet, posaLloc, treuFotos,
 } from '../api'
 import { TIPUS, VINCLE_SENSE_PARAULA, anysFotos, dia, nFotos, nomTipus, qui } from '../text'
 import Anota from './Anota'
@@ -29,6 +29,7 @@ export default function Fitxa({ jo, id, enObrir }) {
   const [etapes, setEtapes] = useState([])
   const [visor, setVisor] = useState(null) // índex de la foto oberta
   const [pujant, setPujant] = useState(null) // { fet, total, errors }
+  const [triades, setTriades] = useState(null) // ids de les fotos triades, o null si no se'n trien
   const [triantLloc, setTriantLloc] = useState(false)
   const [notes, setNotes] = useState([])
   const [pendents, setPendents] = useState([])
@@ -52,6 +53,7 @@ export default function Fitxa({ jo, id, enObrir }) {
   useEffect(() => {
     setFitxa(null)
     setVisor(null)
+    setTriades(null)
     setTriantLloc(false)
     setAnotant(false)
     carrega()
@@ -113,6 +115,47 @@ export default function Fitxa({ jo, id, enObrir }) {
     )
     setPujant(errors ? { fet: llista.length, total: llista.length, errors } : null)
     carrega()
+  }
+
+  /** Fa una acció amb les fotos triades i torna a carregar la fitxa. */
+  async function ambTriades(accio) {
+    setDesant(true)
+    try {
+      await accio()
+      setTriades(null)
+      await carregaFotosFitxa()
+    } catch (err) {
+      setError(err)
+    }
+    setDesant(false)
+  }
+
+  /** Només les fotos: el que s'estigui escrivint a Dades no es perd. */
+  async function carregaFotosFitxa() {
+    const { fotos } = await carregaFitxa(id)
+    setFitxa((f) => ({ ...f, fotos }))
+  }
+
+  const tria = (foto) => setTriades((t) => (t.includes(foto) ? t.filter((x) => x !== foto) : [...t, foto]))
+
+  /** Les que també surten a un altre element no s'eliminen: només es treuen d'aquí. */
+  async function eliminaTriades() {
+    try {
+      const compartides = await fotosCompartides(id, triades)
+      const soles = triades.filter((t) => !compartides.includes(t))
+      const n = compartides.length
+      const avis = [
+        soles.length > 0 && `Vols eliminar ${nFotos(soles.length)}? No es podran recuperar.`,
+        n > 0 && `${nFotos(n)} també ${n === 1 ? 'surt' : 'surten'} en un altre element: només es ${n === 1 ? 'traurà' : 'trauran'} d'aquí.`,
+      ]
+      if (!confirm(avis.filter(Boolean).join('\n\n'))) return
+      await ambTriades(async () => {
+        await treuFotos(id, triades)
+        if (soles.length) await eliminaFotos(soles)
+      })
+    } catch (err) {
+      setError(err)
+    }
   }
 
   async function canviaLloc(lloc) {
@@ -209,25 +252,64 @@ export default function Fitxa({ jo, id, enObrir }) {
         {fitxa.fotos.length > 0 && (
           <div className="graella">
             {fitxa.fotos.map((f, i) => (
-              <button key={f.vincle} className="foto" onClick={() => setVisor(i)} aria-label={`Foto ${i + 1}`}>
+              <button
+                key={f.vincle}
+                className={`foto${triades?.includes(f.id) ? ' triada' : ''}`}
+                onClick={() => (triades ? tria(f.id) : setVisor(i))}
+                aria-pressed={triades ? triades.includes(f.id) : undefined}
+                aria-label={`Foto ${i + 1}${triades && i === 0 ? ', principal' : ''}`}
+              >
                 <img src={f.urlMin} alt="" loading="lazy" />
+                {triades?.includes(f.id) && <span className="num">✓</span>}
+                {triades && i === 0 && <span className="etiqueta">Principal</span>}
               </button>
             ))}
           </div>
         )}
-        <div className="botons-fila fotos-accions">
-          <label className="boto">
-            + Fotos
-            <input type="file" accept="image/*" multiple hidden onChange={puja} disabled={!!pujant} />
-          </label>
-          <span className="ajuda">
-            {pujant
-              ? pujant.fet < pujant.total
-                ? `Pujant ${pujant.fet + 1} de ${pujant.total}…`
-                : `${pujant.errors} no s'han pogut pujar.`
-              : nFotos(fitxa.fotos.length)}
-          </span>
-        </div>
+        {triades ? (
+          <>
+            <div className="botons-fila fotos-accions">
+              <button
+                onClick={() => ambTriades(() => fesPrincipal(fitxa.fotos.find((f) => f.id === triades[0]), fitxa.fotos))}
+                disabled={desant || triades.length !== 1 || triades[0] === fitxa.fotos[0]?.id}
+              >
+                Fes-la principal
+              </button>
+              <button onClick={() => ambTriades(() => treuFotos(id, triades))} disabled={desant || !triades.length}>
+                Treu d'aquí
+              </button>
+              <button className="perill" onClick={eliminaTriades} disabled={desant || !triades.length}>
+                Elimina
+              </button>
+              <button className="discret" onClick={() => setTriades(null)}>
+                Fet
+              </button>
+            </div>
+            <p className="ajuda">
+              {triades.length ? `Triades: ${triades.length}.` : 'Toca les fotos per triar-les.'}{' '}
+              Les que treus d'aquí es queden a Fotos.
+            </p>
+          </>
+        ) : (
+          <div className="botons-fila fotos-accions">
+            <label className="boto">
+              + Fotos
+              <input type="file" accept="image/*" multiple hidden onChange={puja} disabled={!!pujant} />
+            </label>
+            <span className="ajuda">
+              {pujant
+                ? pujant.fet < pujant.total
+                  ? `Pujant ${pujant.fet + 1} de ${pujant.total}…`
+                  : `${pujant.errors} no s'han pogut pujar.`
+                : nFotos(fitxa.fotos.length)}
+            </span>
+            {fitxa.fotos.length > 0 && !pujant && (
+              <button className="discret" onClick={() => setTriades([])}>
+                Tria fotos
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Lloc */}
