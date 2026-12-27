@@ -5,16 +5,16 @@ import { VINCLE_SENSE_PARAULA } from './text'
 /**
  * Què és l'altra persona per a la de la fitxa. `tipus` és el que es desa al vincle; a les que
  * no són simètriques, l'origen és sempre el gran (pare, àvia), i `gran` diu si ho és l'altra.
- * Paraules: [ell, ella, si no se sap].
+ * Paraules: [ell, ella, si no se sap]. Grup: el nom de tots junts al graf [en general, si totes són ella].
  */
 export const ROLS = [
-  { id: 'pare', tipus: 'rel:pares', gran: true, paraules: ['pare', 'mare', 'pare/mare'] },
-  { id: 'fill', tipus: 'rel:pares', gran: false, paraules: ['fill', 'filla', 'fill/a'] },
-  { id: 'avi', tipus: 'rel:avis', gran: true, paraules: ['avi', 'iaia', 'avi/iaia'] },
-  { id: 'net', tipus: 'rel:avis', gran: false, paraules: ['net', 'neta', 'net/a'] },
-  { id: 'parella', tipus: 'rel:parella', paraules: ['parella', 'parella', 'parella'] },
-  { id: 'germa', tipus: 'rel:germans', paraules: ['germà', 'germana', 'germà/ana'] },
-  { id: 'amic', tipus: 'rel:amics', paraules: ['amic', 'amiga', 'amic/ga'] },
+  { id: 'pare', tipus: 'rel:pares', gran: true, paraules: ['pare', 'mare', 'pare/mare'], grup: ['Pares', 'Mares'] },
+  { id: 'fill', tipus: 'rel:pares', gran: false, paraules: ['fill', 'filla', 'fill/a'], grup: ['Fills', 'Filles'] },
+  { id: 'avi', tipus: 'rel:avis', gran: true, paraules: ['avi', 'iaia', 'avi/iaia'], grup: ['Avis', 'Iaies'] },
+  { id: 'net', tipus: 'rel:avis', gran: false, paraules: ['net', 'neta', 'net/a'], grup: ['Néts', 'Netes'] },
+  { id: 'parella', tipus: 'rel:parella', paraules: ['parella', 'parella', 'parella'], grup: ['Parelles', 'Parelles'] },
+  { id: 'germa', tipus: 'rel:germans', paraules: ['germà', 'germana', 'germà/ana'], grup: ['Germans', 'Germanes'] },
+  { id: 'amic', tipus: 'rel:amics', paraules: ['amic', 'amiga', 'amic/ga'], grup: ['Amics', 'Amigues'] },
 ]
 
 export const esPersona = (tipus) => tipus === 'persona' || tipus === 'protagonista'
