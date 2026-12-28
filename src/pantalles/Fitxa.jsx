@@ -4,8 +4,7 @@ import {
   eliminaElement, eliminaFotos, fesPrincipal, fotosCompartides, intercanviaOrdre, marcaFet, posaLloc, treuFotos,
 } from '../api'
 import { esPersona, rolDe } from '../relacions'
-import { TIPUS, anysFotos, dia, nFotos, nomTipus, qui } from '../text'
-import Anota from './Anota'
+import { TIPUS, anysFotos, dia, nFotos, qui } from '../text'
 import Connectats from './Connectats'
 import TriaElement from './TriaElement'
 import Visor from './Visor'
@@ -17,10 +16,13 @@ const CAMPS = [
 ]
 const AMB_LLOC = ['fet', 'persona', 'protagonista']
 
-export default function Fitxa({ jo, id, enObrir, enEliminar }) {
+/**
+ * Edita un element: les dades, les fotos, el lloc, les connexions, els pendents i les notes.
+ * El que es mira amb ella és a Vista.jsx. Les dades es desen amb «Desa»; la resta, de seguida.
+ */
+export default function Fitxa({ jo, id, enObrir, enTancar, enEliminar }) {
   const [fitxa, setFitxa] = useState(null)
   const [form, setForm] = useState(null) // { nom, com_lanomena, quan, text }
-  const [editant, setEditant] = useState(false) // les dades (nom, tipus, quan…)
   const [desant, setDesant] = useState(false)
   const [etapes, setEtapes] = useState([])
   const [visor, setVisor] = useState(null) // índex de la foto oberta
@@ -30,7 +32,6 @@ export default function Fitxa({ jo, id, enObrir, enEliminar }) {
   const [notes, setNotes] = useState([])
   const [notesObertes, setNotesObertes] = useState(false)
   const [pendents, setPendents] = useState([])
-  const [anotant, setAnotant] = useState(false)
   const [nouPendent, setNouPendent] = useState(null) // text o null
   const [error, setError] = useState(null)
 
@@ -40,7 +41,7 @@ export default function Fitxa({ jo, id, enObrir, enEliminar }) {
       setNotes(n)
       setPendents(p)
       setFitxa(f)
-      setForm(formDe(f))
+      setForm((x) => x ?? formDe(f)) // el que s'estigui escrivint no es perd
       if (f.tipus === 'etapa') setEtapes(await carregaEtapes(jo.id))
     } catch (err) {
       setError(err)
@@ -49,11 +50,10 @@ export default function Fitxa({ jo, id, enObrir, enEliminar }) {
 
   useEffect(() => {
     setFitxa(null)
+    setForm(null)
     setVisor(null)
     setTriades(null)
     setTriantLloc(false)
-    setAnotant(false)
-    setEditant(false)
     setNotesObertes(false)
     carrega()
   }, [carrega])
@@ -66,6 +66,13 @@ export default function Fitxa({ jo, id, enObrir, enEliminar }) {
     form.tipus !== fitxa.tipus ||
     form.noGraf !== !!fitxa.atributs.no_graf ||
     Object.entries(pickCamps(fitxa.atributs)).some(([k, v]) => (form[k] ?? '') !== v)
+
+  /** Surt de la pantalla; si hi ha dades sense desar, ho pregunta abans. */
+  function surt(accio) {
+    if (canviat && !confirm('Hi ha canvis sense desar. Vols sortir igualment?')) return
+    accio()
+  }
+  const obre = (altre) => surt(() => enObrir(altre))
 
   async function desa(e) {
     e.preventDefault()
@@ -81,12 +88,11 @@ export default function Fitxa({ jo, id, enObrir, enEliminar }) {
       if (noGraf) atributs.no_graf = true
       else delete atributs.no_graf
       await desaElement(id, { nom: nom.trim(), tipus, atributs })
-      await carrega()
-      setEditant(false)
+      enTancar()
     } catch (err) {
       setError(err)
+      setDesant(false)
     }
-    setDesant(false)
   }
 
   async function elimina() {
@@ -230,121 +236,90 @@ export default function Fitxa({ jo, id, enObrir, enEliminar }) {
 
   return (
     <div className="fitxa">
+      <div className="botons-fila navega">
+        <button className="discret" onClick={() => surt(enTancar)}>
+          ← Torna a la vista
+        </button>
+      </div>
       {visor !== null && <Visor fotos={fitxa.fotos} inici={visor} enTancar={() => setVisor(null)} />}
 
-      <p className="ajuda tipus">{nomTipus(fitxa.tipus)}</p>
-      {editant ? (
-        <form className="dades" onSubmit={desa}>
+      <h1>Edita «{fitxa.nom || 'sense nom'}»</h1>
+      <form className="dades" onSubmit={desa}>
+        <label>
+          Nom
+          <input value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} />
+        </label>
+        {fitxa.tipus !== 'protagonista' && (
           <label>
-            Nom
-            <input value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} />
+            Tipus
+            <select value={form.tipus} onChange={(e) => setForm({ ...form, tipus: e.target.value })}>
+              {TIPUS.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.u}
+                </option>
+              ))}
+            </select>
           </label>
-          {fitxa.tipus !== 'protagonista' && (
-            <label>
-              Tipus
-              <select value={form.tipus} onChange={(e) => setForm({ ...form, tipus: e.target.value })}>
-                {TIPUS.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.u}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {esPersona(form.tipus) && (
-            <label>
-              Ell o ella
-              <select value={form.genere} onChange={(e) => setForm({ ...form, genere: e.target.value })}>
-                <option value="">—</option>
-                <option value="ell">Ell</option>
-                <option value="ella">Ella</option>
-              </select>
-            </label>
-          )}
-          {CAMPS.map(([k, etiqueta, ajuda]) => (
-            <label key={k}>
-              {etiqueta}
-              <input value={form[k] ?? ''} placeholder={ajuda} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
-              {/* Les fotos només proposen la data: no s'imposa */}
-              {k === 'quan' && !form.quan && anysFotos(fitxa.fotos) && (
-                <button type="button" className="discret proposta" onClick={() => setForm({ ...form, quan: anysFotos(fitxa.fotos) })}>
-                  Les fotos són del {anysFotos(fitxa.fotos)}: posa-ho
-                </button>
-              )}
-            </label>
-          ))}
-          {form.tipus === 'saber' && (
-            <label>
-              Com es fa
-              <textarea
-                rows={8}
-                value={form.text ?? ''}
-                placeholder="La recepta, els passos, la lletra…"
-                onChange={(e) => setForm({ ...form, text: e.target.value })}
-              />
-            </label>
-          )}
-          {fitxa.tipus !== 'protagonista' && (
-            <label className="casella">
-              <input type="checkbox" checked={form.noGraf} onChange={(e) => setForm({ ...form, noGraf: e.target.checked })} />
-              <span>
-                No surt al graf <span className="ajuda">(es continua trobant amb el cercador)</span>
-              </span>
-            </label>
-          )}
-          <div className="botons-fila desa">
-            <button type="submit" className="principal" disabled={desant || !canviat || !form.nom.trim()}>
-              Desa
-            </button>
-            <button
-              type="button"
-              className="discret"
-              onClick={() => {
-                setForm(formDe(fitxa))
-                setEditant(false)
-              }}
-            >
-              Cancel·la
-            </button>
-            {fitxa.tipus !== 'protagonista' && (
-              <button type="button" className="discret treu" onClick={elimina} disabled={desant}>
-                Elimina
+        )}
+        {esPersona(form.tipus) && (
+          <label>
+            Ell o ella
+            <select value={form.genere} onChange={(e) => setForm({ ...form, genere: e.target.value })}>
+              <option value="">—</option>
+              <option value="ell">Ell</option>
+              <option value="ella">Ella</option>
+            </select>
+          </label>
+        )}
+        {CAMPS.map(([k, etiqueta, ajuda]) => (
+          <label key={k}>
+            {etiqueta}
+            <input value={form[k] ?? ''} placeholder={ajuda} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+            {/* Les fotos només proposen la data: no s'imposa */}
+            {k === 'quan' && !form.quan && anysFotos(fitxa.fotos) && (
+              <button type="button" className="discret proposta" onClick={() => setForm({ ...form, quan: anysFotos(fitxa.fotos) })}>
+                Les fotos són del {anysFotos(fitxa.fotos)}: posa-ho
               </button>
             )}
-          </div>
-        </form>
-      ) : (
-        <>
-          <div className="titol-fila">
-            <h1>{fitxa.nom || '(sense nom)'}</h1>
-            <button className="discret" disabled={anotant} onClick={() => setEditant(true)} aria-label={`Edita les dades de ${fitxa.nom}`}>
-              Edita
+          </label>
+        ))}
+        {form.tipus === 'saber' && (
+          <label>
+            Com es fa
+            <textarea
+              rows={8}
+              value={form.text ?? ''}
+              placeholder="La recepta, els passos, la lletra…"
+              onChange={(e) => setForm({ ...form, text: e.target.value })}
+            />
+          </label>
+        )}
+        {fitxa.tipus !== 'protagonista' && (
+          <label className="casella">
+            <input type="checkbox" checked={form.noGraf} onChange={(e) => setForm({ ...form, noGraf: e.target.checked })} />
+            <span>
+              No surt al graf <span className="ajuda">(ni a la vista dels altres; es continua trobant amb el cercador)</span>
+            </span>
+          </label>
+        )}
+        <div className="botons-fila desa">
+          <button type="submit" className="principal" disabled={desant || !canviat || !form.nom.trim()}>
+            Desa
+          </button>
+          <button
+            type="button"
+            className="discret"
+            onClick={enTancar}
+          >
+            Cancel·la
+          </button>
+          {fitxa.tipus !== 'protagonista' && (
+            <button type="button" className="discret treu" onClick={elimina} disabled={desant}>
+              Elimina
             </button>
-          </div>
-          {fitxa.atributs.com_lanomena && <p className="com-lanomena">«{fitxa.atributs.com_lanomena}»</p>}
-          {fitxa.atributs.quan && <p className="ajuda quan">{fitxa.atributs.quan}</p>}
-          {/* La recepta (o la lletra, els passos…) es llegeix a dalt: en una conversa es vol ensenyar */}
-          {fitxa.tipus === 'saber' && fitxa.atributs.text && <div className="recepta">{fitxa.atributs.text}</div>}
-        </>
-      )}
-
-      {anotant ? (
-        <Anota
-          jo={jo}
-          element={fitxa}
-          connectats={fitxa.connectats}
-          enDesar={() => {
-            setAnotant(false)
-            setNotesObertes(true) // que es vegi que la nota hi és
-            carrega()
-          }}
-          enCancelar={() => setAnotant(false)}
-        />
-      ) : editant ? null : (
-        <button className="principal anota-boto" onClick={() => setAnotant(true)}>
-          Anota
-        </button>
-      )}
+          )}
+        </div>
+      </form>
 
       {/* Fotos */}
       <section>
@@ -425,7 +400,7 @@ export default function Fitxa({ jo, id, enObrir, enEliminar }) {
             />
           ) : fitxa.on ? (
             <div className="xips">
-              <button className="xip" onClick={() => enObrir(fitxa.on.id)}>
+              <button className="xip" onClick={() => obre(fitxa.on.id)}>
                 {fitxa.on.nom}
               </button>
               <button className="discret" onClick={() => setTriantLloc(true)}>
@@ -464,7 +439,7 @@ export default function Fitxa({ jo, id, enObrir, enEliminar }) {
         jo={jo}
         element={fitxa}
         connectats={fitxa.connectats}
-        enObrir={enObrir}
+        enObrir={obre}
         enCanviar={() => refresca('connectats')}
         enGenere={(genere) => {
           setFitxa((f) => ({ ...f, atributs: { ...f.atributs, genere } }))
@@ -530,7 +505,7 @@ export default function Fitxa({ jo, id, enObrir, enEliminar }) {
                       {qui(jo, n.autor)} · {dia(n.moment)}
                     </span>
                     {n.altres.map((d) => (
-                      <button key={d.id} className="xip petit" onClick={() => enObrir(d.id)}>
+                      <button key={d.id} className="xip petit" onClick={() => obre(d.id)}>
                         {d.nom}
                       </button>
                     ))}

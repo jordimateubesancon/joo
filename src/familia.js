@@ -91,6 +91,12 @@ export function deNom(nom, genere) {
 /** "al Joan", "a la Nicole", "a l'Anna"; sense saber si és ell o ella, "a Joan". */
 export const aNom = (nom, genere) => deNom(nom, genere).replace(/^del /, 'al ').replace(/^(de |d')/, 'a ')
 
+/** "el Joan", "la Nicole", "l'Anna"; sense saber si és ell o ella, "Joan". Si ja porta article, igual. */
+export const elNom = (nom, genere) =>
+  /^(la |el |en |na |l['’])/i.test(nom)
+    ? nom
+    : deNom(nom, genere).replace(/^del /, 'el ').replace(/^(de |d')/, '')
+
 /** "la Mariona, la Rut i la Joana" */
 export function llista(noms) {
   return noms.length < 2 ? noms.join('') : `${noms.slice(0, -1).join(', ')} i ${noms.at(-1)}`

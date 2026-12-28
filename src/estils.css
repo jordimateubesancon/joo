@@ -106,12 +106,10 @@ button.element img, button.element .sense-foto {
   flex: none; width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: var(--vora);
 }
 
-/* Prototip 2 · Fitxa */
+/* Prototip 2 · Edita un element */
 .navega { justify-content: space-between; }
 .navega button { padding-left: 0; }
 .fitxa h1 { margin: 0 0 0.1em; font-size: 1.7rem; }
-.fitxa .tipus { margin: 0.4em 0 0; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem; }
-.fitxa .com-lanomena { margin: 0 0 0.5em; color: var(--accent); font-size: 1.1rem; }
 .fitxa section { margin: 1.2em 0; }
 .fitxa .graella { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .fitxa .graella .foto { border: none; border-radius: 10px; }
@@ -125,7 +123,6 @@ button.xip { min-height: 44px; border-radius: 22px; padding: 0.3em 1em; border-c
 button.xip small { color: var(--suau); }
 
 .dades { background: #fff; border: 1px solid var(--accent); border-radius: 12px; padding: 0.2em 1em 0.6em; margin: 0.4em 0 1em; }
-.fitxa .quan { margin: 0 0 0.5em; }
 .dades .desa { position: sticky; bottom: 0; background: #fff; padding: 0.6em 0; }
 
 .tria { background: #fff; border: 1px solid var(--vora); border-radius: 12px; padding: 0.8em; }
@@ -146,7 +143,6 @@ button.xip small { color: var(--suau); }
 }
 
 /* Prototip 2 · Anota, notes i pendents */
-button.anota-boto { width: 100%; min-height: 56px; font-size: 1.15rem; margin: 0.6em 0; }
 .anota { background: #fff; border: 1px solid var(--accent); border-radius: 12px; padding: 0.8em; margin: 0.6em 0; display: grid; gap: 0.7em; }
 .anota textarea { font-size: 1.1rem; }
 .ho-diu { align-items: center; }
@@ -211,7 +207,6 @@ label.boto.principal { background: var(--accent); border-color: var(--accent); c
   border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.85); font-size: 1rem;
 }
 .de-qui { font-size: 0.75rem; color: var(--suau); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.recepta { white-space: pre-wrap; background: #fff; border: 1px solid var(--vora); border-radius: 12px; padding: 0.9em 1em; margin: 0.6em 0; font-size: 1.1rem; line-height: 1.5; }
 
 /* Prototip 2 · Graf */
 .casella { display: flex; align-items: center; gap: 0.6em; min-height: 44px; cursor: pointer; }
@@ -269,4 +264,64 @@ button.node {
 .node.centre small { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .linies, .llenc, .franja, button.node, .node .rodona { animation: none; transition: none; }
+}
+
+/* Prototip 2 · Vista d'un element: la pantalla que es mira amb ella. Lletra gran i poques coses */
+.navega .edita { margin-left: auto; padding-right: 0; }
+.vista { font-size: 1.05rem; line-height: 1.45; }
+.vista h1 { margin: 0; font-size: 2rem; line-height: 1.12; overflow-wrap: break-word; }
+.vista h2 { margin: 0 0 0.6em; font-size: 1.2rem; }
+.vista img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vista small { display: block; color: #595959; font-size: 0.95rem; font-weight: 400; }
+
+.v-fotos { margin: 0 -1rem; }
+.v-fotos button { min-height: 0; padding: 0; border: none; border-radius: 0; overflow: hidden; }
+.v-principal { display: block; width: 100%; aspect-ratio: 5 / 4; }
+.v-principal img { object-position: 50% 30%; }
+.de-persona .v-principal { aspect-ratio: 1; }
+.v-petites { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+.v-petites button { aspect-ratio: 5 / 4; background: var(--vora); font-size: 1.3rem; font-weight: 700; }
+.v-sense { height: 200px; display: grid; place-items: center; background: #f3d3c1; }
+.v-sense svg { width: 88px; height: 88px; fill: none; stroke: #8f3f1d; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.v-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.8em; padding-top: 1.3em; }
+.v-quan { margin: 0.3em 0 0; font-size: 1.15rem; color: #595959; }
+.v-quan button { display: inline; min-height: 0; padding: 0.3em 0; border: none; background: none; text-decoration: underline; text-underline-offset: 4px; }
+.v-diu { padding: 1em 1.1em; border-radius: 16px; background: var(--avis); }
+.vista .v-diu h2 { margin: 0 0 0.4em; font-size: 0.95rem; font-weight: 600; color: #8f3f1d; }
+.v-diu p { margin: 0; font-size: 1.4rem; line-height: 1.32; white-space: pre-wrap; overflow-wrap: break-word; }
+.v-diu p + p { margin-top: 0.7em; }
+.v-diu button { margin-top: 0.8em; }
+.v-com { margin: 0; font-size: 1.1rem; line-height: 1.5; white-space: pre-wrap; }
+
+.v-gent { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 1em 0.4em; }
+.v-gent button { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0; border: none; background: none; line-height: 1.25; }
+.v-gent .rodona { width: 96px; height: 96px; margin-bottom: 0.3em; }
+.v-gent .prota .rodona { border: 4px solid var(--accent); }
+.v-gent span:not(.rodona), .v-gent small { max-width: 100%; overflow-wrap: break-word; }
+
+/* Per grups, un al costat de l'altre mentre hi càpiguen: la majoria són d'una o dues persones */
+.v-grups { display: flex; flex-wrap: wrap; gap: 1.5em 1.2em; }
+.v-grups .v-gent { display: flex; flex-wrap: wrap; }
+.v-grups .v-gent button { width: 100px; }
+
+.v-altres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0.5em; }
+.v-altres button { display: flex; align-items: center; gap: 0.8em; padding: 0.4em; border-radius: 14px; text-align: left; font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
+.v-altres .rodona { width: 76px; height: 76px; border: none; border-radius: 10px; background: #f3d3c1; }
+
+.v-barra {
+  position: sticky; bottom: 0; display: grid; grid-template-columns: 2fr 1fr; gap: 0.5em;
+  margin: 0 -1rem; padding: 0.7em 1rem max(0.7em, env(safe-area-inset-bottom));
+  background: var(--fons); border-top: 1px solid var(--vora);
+}
+.v-barra p { grid-column: 1 / -1; margin: 0; }
+.v-barra button, .v-barra .boto { min-height: 56px; justify-content: center; font-size: 1.1rem; }
+
+/* Tauleta i ordinador: les fotos a l'esquerra i la resta a la dreta */
+@media (min-width: 800px) {
+  .vista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2em; align-items: start; }
+  .v-fotos { position: sticky; top: 1em; margin: 0; border-radius: 16px; overflow: hidden; }
+  .v-text { padding-top: 0; }
+  .vista h1 { font-size: 2.3rem; }
+  .v-barra { margin: 0; padding-inline: 0; }
 }
