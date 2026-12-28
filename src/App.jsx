@@ -7,8 +7,10 @@ import Fitxa from './pantalles/Fitxa'
 import Fotos from './pantalles/Fotos'
 import Graf from './pantalles/Graf'
 import Pendents from './pantalles/Pendents'
+import Vista from './pantalles/Vista'
 
-// Navegació mínima per estat (sense router): inici → fitxa → fitxa connectada → …
+// Navegació mínima per estat (sense router): inici → element → element connectat → …
+// `edita`: l'element s'està editant (Fitxa) i no només mirant (Vista)
 export default function App() {
   const [sessio, setSessio] = useState(undefined)
   const [jo, setJo] = useState(undefined)
@@ -55,9 +57,10 @@ export default function App() {
     setVista((v) => {
       const cami = (v.enrere ?? []).filter((x) => x !== id)
       return cami.length
-        ? { ...v, id: cami.at(-1), enrere: cami.slice(0, -1) }
+        ? { ...v, edita: false, id: cami.at(-1), enrere: cami.slice(0, -1) }
         : { nom: ['pendents', 'fotos', 'graf'].includes(v.origen) ? v.origen : 'inici' }
     })
+  const edita = (si) => setVista((v) => ({ ...v, edita: si }))
   const enrere = () =>
     setVista((v) =>
       v.enrere?.length
@@ -65,9 +68,12 @@ export default function App() {
         : { nom: ['pendents', 'fotos', 'graf'].includes(v.origen) ? v.origen : 'inici' },
     )
 
+  const mirant = vista.nom === 'fitxa' && !vista.edita
+
   return (
     <div className="pagina">
-      <header className="capcalera">
+      {/* Mirant un element, res més que l'element: és la pantalla que es comparteix amb ella */}
+      {!mirant && <header className="capcalera">
         <button className="discret marca" onClick={inici}>
           <strong>joO · {jo.nom}</strong>
         </button>
@@ -76,7 +82,7 @@ export default function App() {
             Surt
           </button>
         </nav>
-      </header>
+      </header>}
       <main>
         {vista.nom === 'fotos' ? (
           <>
@@ -99,6 +105,15 @@ export default function App() {
             </button>
             <Pendents jo={jo} enObrir={obre} />
           </>
+        ) : vista.nom === 'fitxa' && vista.edita ? (
+          <Fitxa
+            key={vista.id}
+            jo={jo}
+            id={vista.id}
+            enObrir={obre}
+            enTancar={() => edita(false)}
+            enEliminar={() => eliminat(vista.id)}
+          />
         ) : vista.nom === 'fitxa' ? (
           <>
             <div className="botons-fila navega">
@@ -110,8 +125,11 @@ export default function App() {
                   Inici
                 </button>
               )}
+              <button className="discret edita" onClick={() => edita(true)}>
+                Edita
+              </button>
             </div>
-            <Fitxa key={vista.id} jo={jo} id={vista.id} enObrir={obre} enEliminar={() => eliminat(vista.id)} />
+            <Vista key={vista.id} jo={jo} id={vista.id} enObrir={obre} />
           </>
         ) : (
           <Inici
@@ -119,6 +137,7 @@ export default function App() {
             cerca={cerca}
             setCerca={setCerca}
             enObrir={obre}
+            enCrear={(id) => setVista({ nom: 'fitxa', id, edita: true, enrere: [], origen: 'inici' })}
             enGraf={() => {
               setCami([]) // des de l'Inici, sempre comença per la protagonista
               setVista({ nom: 'graf' })

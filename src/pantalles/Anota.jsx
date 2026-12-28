@@ -4,7 +4,7 @@ import { nomTipus, tipusVincle } from '../text'
 import TriaElement from './TriaElement'
 
 /**
- * Anotar sobre l'element de la fitxa: el text, si ho ha dit ella, amb què s'enllaça
+ * Anotar sobre l'element de la vista: el text, si ho ha dit ella, amb què s'enllaça
  * (es crea el vincle i la nota hi va també) i un pendent. Tot opcional menys el text.
  */
 export default function Anota({ jo, element, connectats, enDesar, enCancelar }) {
@@ -51,7 +51,7 @@ export default function Anota({ jo, element, connectats, enDesar, enCancelar }) 
         autoFocus
         rows={3}
         value={text}
-        placeholder="Ens hi va pujar el burro Roseau. Del refugi no se'n recorda; del burro, sí."
+        placeholder={hoDiuElla ? 'Tal com ho ha dit: «Del burro, sí!»' : 'Ens hi va pujar el burro Roseau.'}
         onChange={(e) => setText(e.target.value)}
         aria-label="Nota"
       />
@@ -64,6 +64,9 @@ export default function Anota({ jo, element, connectats, enDesar, enCancelar }) 
         <button type="button" className={!hoDiuElla ? 'actiu' : ''} aria-pressed={!hoDiuElla} onClick={() => setHoDiuElla(false)}>
           No
         </button>
+        <span className="ajuda">
+          {hoDiuElla ? 'Sortirà en gran, amb les seves paraules.' : 'Només es veurà a «Edita».'}
+        </span>
       </div>
 
       <div className="enllacos">

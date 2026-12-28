@@ -16,7 +16,7 @@ function delFiltre(e, filtre) {
  * Inici: cercador, filtres i llista d'elements.
  * La cerca i el filtre viuen a App perquè es conservin en tornar d'una fitxa.
  */
-export default function Inici({ jo, cerca, setCerca, enObrir, enGraf, enFotos, enPendents }) {
+export default function Inici({ jo, cerca, setCerca, enObrir, enCrear, enGraf, enFotos, enPendents }) {
   const [elements, setElements] = useState(null)
   const [nou, setNou] = useState(null) // { nom, tipus }
   const [nPendents, setNPendents] = useState(0)
@@ -55,7 +55,7 @@ export default function Inici({ jo, cerca, setCerca, enObrir, enGraf, enFotos, e
       }
       const id = await creaElement(jo.id, { nom, tipus: nou.tipus, atributs })
       setNou(null)
-      enObrir(id)
+      enCrear(id)
     } catch (err) {
       setError(err)
     }

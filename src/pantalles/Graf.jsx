@@ -3,17 +3,7 @@ import { carregaElements, carregaVincles, urls } from '../api'
 import { aNom, dedueix } from '../familia'
 import { anell, avanca, disposicio, llegeixPas, netejaCami, nomPas } from '../graf'
 import { TIPUS, nomGraf, nomTipus, ordena } from '../text'
-
-// Icona de cada tipus, per als elements sense foto
-const ICONES = {
-  persona: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7',
-  animal:
-    'M12 20c-3 0-6-1-6-4 0-2.5 3-5 6-5s6 2.5 6 5c0 3-3 4-6 4zM4 11.5a1.5 2 0 1 0 0-4 1.5 2 0 0 0 0 4zM9 7.5a1.5 2 0 1 0 0-4 1.5 2 0 0 0 0 4zM15 7.5a1.5 2 0 1 0 0-4 1.5 2 0 0 0 0 4zM20 11.5a1.5 2 0 1 0 0-4 1.5 2 0 0 0 0 4z',
-  lloc: 'M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
-  fet: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4',
-  saber: 'M4 10h16v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 3v3M15 3v3',
-  etapa: 'M5 22V3M5 4h13l-3 4 3 4H5',
-}
+import Rodona from './Rodona'
 
 const esProta = (e) => e.tipus === 'protagonista'
 const posTipus = (e) => TIPUS.findIndex((t) => t.u === nomTipus(e.tipus))
@@ -31,25 +21,9 @@ function Mosaic({ membres }) {
   )
 }
 
-function Rodona({ element, url, resta }) {
-  return (
-    <span className="rodona">
-      {resta ? (
-        <strong>+{resta}</strong>
-      ) : (url ?? element.urlMin) ? (
-        <img src={url ?? element.urlMin} alt="" draggable={false} />
-      ) : (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d={ICONES[element.tipus] ?? ICONES.persona} />
-        </svg>
-      )}
-    </span>
-  )
-}
-
 /**
  * Vista graf: un element al centre i els seus connectats al voltant. Tocar-ne un el porta
- * al centre; tocar el centre n'obre la fitxa. Si n'hi ha molts, van per grups (fills, amics, llocs…):
+ * al centre; tocar el centre n'obre la vista. Si n'hi ha molts, van per grups (fills, amics, llocs…):
  * cada toc baixa un nivell. Cada relació surt sempre al mateix lloc (graf.js). S'obre amb la
  * protagonista, i s'hi torna amb el botó de dalt.
  * El camí viu a App perquè es conservi en tornar d'una fitxa.
@@ -190,7 +164,7 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
                 )}
                 <span className="nom">{n.nom ?? nomGraf(n.element)}</span>
                 {n.esCentre ? (
-                  <small>{grup ? nomPas(pas, dades.elements, dades.vincles) : 'Obre la fitxa'}</small>
+                  <small>{grup ? nomPas(pas, dades.elements, dades.vincles) : 'Obre'}</small>
                 ) : (
                   n.vincle && <small>{n.vincle}</small>
                 )}
