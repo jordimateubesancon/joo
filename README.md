@@ -7,7 +7,7 @@ La protagonista mai la fa servir sola: és una excusa per passar una estona junt
 
 - Inici: cercador (sense accents), filtres per tipus i llista d'elements (persones, etapes, llocs, fets, sabers).
 - Graf: la protagonista al centre i els seus connectats al voltant; tocar-ne un el porta al centre. Si n'hi ha molts, van per grups: les persones, per la relació (fills, néts, amics…). Una casella a la fitxa treu un element del graf.
-- Fitxa: fotos a pantalla completa (triar la principal, treure'n o eliminar-ne), on, connectats, dades (com l'anomena ella, quan, la recepta…), notes i pendents.
+- Fitxa: dades (nom, tipus, com l'anomena ella, quan, la recepta…) amb «Edita» al costat del nom, fotos a pantalla completa (triar la principal, treure'n o eliminar-ne), on, connectats, notes i pendents.
 - Connectats: connectar elements sense escriure cap nota, canviar la paraula del vincle o treure'l. Entre persones es tria la relació (mare, fill, iaia, parella…) i des de l'altre costat es llegeix la inversa.
 - Anota: una nota (i si ho ha dit ella), enllaçar o crear elements al moment, deixar un pendent.
 - Fotos: pujar-ne moltes i dir després de què són. La data i el GPS es llegeixen de la foto i només es proposen.

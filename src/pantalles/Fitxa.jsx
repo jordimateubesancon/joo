@@ -20,6 +20,7 @@ const AMB_LLOC = ['fet', 'persona', 'protagonista']
 export default function Fitxa({ jo, id, enObrir }) {
   const [fitxa, setFitxa] = useState(null)
   const [form, setForm] = useState(null) // { nom, com_lanomena, quan, text }
+  const [editant, setEditant] = useState(false) // les dades (nom, tipus, quan…)
   const [desant, setDesant] = useState(false)
   const [etapes, setEtapes] = useState([])
   const [visor, setVisor] = useState(null) // índex de la foto oberta
@@ -52,6 +53,7 @@ export default function Fitxa({ jo, id, enObrir }) {
     setTriades(null)
     setTriantLloc(false)
     setAnotant(false)
+    setEditant(false)
     setNotesObertes(false)
     carrega()
   }, [carrega])
@@ -62,6 +64,7 @@ export default function Fitxa({ jo, id, enObrir }) {
   const canviat =
     form.nom !== (fitxa.nom ?? '') ||
     form.tipus !== fitxa.tipus ||
+    form.noGraf !== !!fitxa.atributs.no_graf ||
     Object.entries(pickCamps(fitxa.atributs)).some(([k, v]) => (form[k] ?? '') !== v)
 
   async function desa(e) {
@@ -69,36 +72,21 @@ export default function Fitxa({ jo, id, enObrir }) {
     if (!form.nom.trim()) return
     setDesant(true)
     try {
-      const { nom, tipus, ...camps } = form
+      const { nom, tipus, noGraf, ...camps } = form
       const atributs = { ...fitxa.atributs }
       for (const [k, v] of Object.entries(camps)) {
         if (v.trim()) atributs[k] = v.trim()
         else delete atributs[k]
       }
+      if (noGraf) atributs.no_graf = true
+      else delete atributs.no_graf
       await desaElement(id, { nom: nom.trim(), tipus, atributs })
       await carrega()
+      setEditant(false)
     } catch (err) {
       setError(err)
     }
     setDesant(false)
-  }
-
-  /** Es desa al moment, sense tocar el que s'estigui escrivint a Dades. */
-  async function canviaGraf(amagat) {
-    const atributs = { ...fitxa.atributs }
-    if (amagat) atributs.no_graf = true
-    else delete atributs.no_graf
-    const posa = (a) => {
-      setFitxa((f) => ({ ...f, atributs: a }))
-      setEtapes((es) => es.map((e) => (e.id === id ? { ...e, atributs: a } : e)))
-    }
-    posa(atributs) // la casella respon de seguida; si no es pot desar, es desfà
-    try {
-      await desaElement(id, { nom: fitxa.nom, atributs })
-    } catch (err) {
-      posa(fitxa.atributs)
-      setError(err)
-    }
   }
 
   async function puja(e) {
@@ -222,10 +210,95 @@ export default function Fitxa({ jo, id, enObrir }) {
       {visor !== null && <Visor fotos={fitxa.fotos} inici={visor} enTancar={() => setVisor(null)} />}
 
       <p className="ajuda tipus">{nomTipus(fitxa.tipus)}</p>
-      <h1>{fitxa.nom || '(sense nom)'}</h1>
-      {fitxa.atributs.com_lanomena && <p className="com-lanomena">«{fitxa.atributs.com_lanomena}»</p>}
-      {/* La recepta (o la lletra, els passos…) es llegeix a dalt: en una conversa es vol ensenyar */}
-      {fitxa.tipus === 'saber' && fitxa.atributs.text && <div className="recepta">{fitxa.atributs.text}</div>}
+      {editant ? (
+        <form className="dades" onSubmit={desa}>
+          <label>
+            Nom
+            <input value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} />
+          </label>
+          {fitxa.tipus !== 'protagonista' && (
+            <label>
+              Tipus
+              <select value={form.tipus} onChange={(e) => setForm({ ...form, tipus: e.target.value })}>
+                {TIPUS.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.u}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {esPersona(form.tipus) && (
+            <label>
+              Ell o ella
+              <select value={form.genere} onChange={(e) => setForm({ ...form, genere: e.target.value })}>
+                <option value="">—</option>
+                <option value="ell">Ell</option>
+                <option value="ella">Ella</option>
+              </select>
+            </label>
+          )}
+          {CAMPS.map(([k, etiqueta, ajuda]) => (
+            <label key={k}>
+              {etiqueta}
+              <input value={form[k] ?? ''} placeholder={ajuda} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+              {/* Les fotos només proposen la data: no s'imposa */}
+              {k === 'quan' && !form.quan && anysFotos(fitxa.fotos) && (
+                <button type="button" className="discret proposta" onClick={() => setForm({ ...form, quan: anysFotos(fitxa.fotos) })}>
+                  Les fotos són del {anysFotos(fitxa.fotos)}: posa-ho
+                </button>
+              )}
+            </label>
+          ))}
+          {form.tipus === 'saber' && (
+            <label>
+              Com es fa
+              <textarea
+                rows={8}
+                value={form.text ?? ''}
+                placeholder="La recepta, els passos, la lletra…"
+                onChange={(e) => setForm({ ...form, text: e.target.value })}
+              />
+            </label>
+          )}
+          {fitxa.tipus !== 'protagonista' && (
+            <label className="casella">
+              <input type="checkbox" checked={form.noGraf} onChange={(e) => setForm({ ...form, noGraf: e.target.checked })} />
+              <span>
+                No surt al graf <span className="ajuda">(es continua trobant amb el cercador)</span>
+              </span>
+            </label>
+          )}
+          <div className="botons-fila desa">
+            <button type="submit" className="principal" disabled={desant || !canviat || !form.nom.trim()}>
+              Desa
+            </button>
+            <button
+              type="button"
+              className="discret"
+              onClick={() => {
+                setForm(formDe(fitxa))
+                setEditant(false)
+              }}
+            >
+              Cancel·la
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <div className="titol-fila">
+            <h1>{fitxa.nom || '(sense nom)'}</h1>
+            <button className="discret" disabled={anotant} onClick={() => setEditant(true)} aria-label={`Edita les dades de ${fitxa.nom}`}>
+              Edita
+            </button>
+          </div>
+          {fitxa.atributs.com_lanomena && <p className="com-lanomena">«{fitxa.atributs.com_lanomena}»</p>}
+          {fitxa.atributs.quan && <p className="ajuda quan">{fitxa.atributs.quan}</p>}
+          {/* La recepta (o la lletra, els passos…) es llegeix a dalt: en una conversa es vol ensenyar */}
+          {fitxa.tipus === 'saber' && fitxa.atributs.text && <div className="recepta">{fitxa.atributs.text}</div>}
+        </>
+      )}
 
       {anotant ? (
         <Anota
@@ -239,7 +312,7 @@ export default function Fitxa({ jo, id, enObrir }) {
           }}
           enCancelar={() => setAnotant(false)}
         />
-      ) : (
+      ) : editant ? null : (
         <button className="principal anota-boto" onClick={() => setAnotant(true)}>
           Anota
         </button>
@@ -443,87 +516,13 @@ export default function Fitxa({ jo, id, enObrir }) {
           </details>
         )}
       </section>
-
-      {/* Dades */}
-      <form className="dades" onSubmit={desa}>
-        <h2>Dades</h2>
-        <label>
-          Nom
-          <input value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} />
-        </label>
-        {fitxa.tipus !== 'protagonista' && (
-          <label>
-            Tipus
-            <select value={form.tipus} onChange={(e) => setForm({ ...form, tipus: e.target.value })}>
-              {TIPUS.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.u}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {esPersona(form.tipus) && (
-          <label>
-            Ell o ella
-            <select value={form.genere} onChange={(e) => setForm({ ...form, genere: e.target.value })}>
-              <option value="">—</option>
-              <option value="ell">Ell</option>
-              <option value="ella">Ella</option>
-            </select>
-          </label>
-        )}
-        {CAMPS.map(([k, etiqueta, ajuda]) => (
-          <label key={k}>
-            {etiqueta}
-            <input value={form[k] ?? ''} placeholder={ajuda} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
-            {/* Les fotos només proposen la data: no s'imposa */}
-            {k === 'quan' && !form.quan && anysFotos(fitxa.fotos) && (
-              <button type="button" className="discret proposta" onClick={() => setForm({ ...form, quan: anysFotos(fitxa.fotos) })}>
-                Les fotos són del {anysFotos(fitxa.fotos)}: posa-ho
-              </button>
-            )}
-          </label>
-        ))}
-        {form.tipus === 'saber' && (
-          <label>
-            Com es fa
-            <textarea
-              rows={8}
-              value={form.text ?? ''}
-              placeholder="La recepta, els passos, la lletra…"
-              onChange={(e) => setForm({ ...form, text: e.target.value })}
-            />
-          </label>
-        )}
-        {canviat && (
-          <div className="botons-fila desa">
-            <button type="submit" className="principal" disabled={desant || !form.nom.trim()}>
-              Desa
-            </button>
-            <button type="button" className="discret" onClick={() => setForm(formDe(fitxa))}>
-              Desfés
-            </button>
-          </div>
-        )}
-      </form>
-
-      {fitxa.tipus !== 'protagonista' && (
-        <section>
-          <label className="casella">
-            <input type="checkbox" checked={!!fitxa.atributs.no_graf} onChange={(e) => canviaGraf(e.target.checked)} />
-            No surt al graf
-          </label>
-          <p className="ajuda">Es continua trobant amb el cercador i als connectats.</p>
-        </section>
-      )}
     </div>
   )
 }
 
 /** Valors inicials del formulari de dades. */
 function formDe(f) {
-  return { nom: f.nom ?? '', tipus: f.tipus, ...pickCamps(f.atributs) }
+  return { nom: f.nom ?? '', tipus: f.tipus, noGraf: !!f.atributs.no_graf, ...pickCamps(f.atributs) }
 }
 
 /** Els camps de text de la fitxa que hi ha a atributs, com a text. */
