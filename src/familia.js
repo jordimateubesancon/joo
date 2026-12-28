@@ -88,9 +88,6 @@ export function deNom(nom, genere) {
   return genere === 'ell' ? `del ${nom}` : `de la ${nom}`
 }
 
-/** "al Joan", "a la Nicole", "a l'Anna"; sense saber si és ell o ella, "a Joan". */
-export const aNom = (nom, genere) => deNom(nom, genere).replace(/^del /, 'al ').replace(/^(de |d')/, 'a ')
-
 /** "el Joan", "la Nicole", "l'Anna"; sense saber si és ell o ella, "Joan". Si ja porta article, igual. */
 export const elNom = (nom, genere) =>
   /^(la |el |en |na |l['’])/i.test(nom)

@@ -230,17 +230,12 @@ label.boto.principal { background: var(--accent); border-color: var(--accent); c
 .cami > span { flex: none; display: flex; align-items: center; color: var(--suau); }
 .cami button { min-height: 44px; padding: 0 0.4em; border: none; background: none; color: var(--accent); white-space: nowrap; display: flex; align-items: center; gap: 0.4em; }
 .cami button[aria-current] { color: var(--text); font-weight: 600; }
+.cami .arrel { position: sticky; left: 0; z-index: 1; background: var(--fons); }
 .cami .rodona { width: 40px; height: 40px; }
 
 .llenc { position: relative; min-height: 320px; transition: height 0.9s ease-in-out; }
 .graf { scroll-margin-top: 0.5em; }
 .franja { position: absolute; left: -1em; right: -1em; bottom: 0; background: #f1ebe2; transition: top 0.9s ease-in-out; }
-.torna { position: sticky; top: 0; z-index: 2; padding: 0.4em 0; background: var(--fons); }
-.torna button {
-  width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 0.6em;
-  border: 2px solid var(--accent); font-size: 1.2rem; font-weight: 600;
-}
-.torna .rodona { width: 48px; height: 48px; }
 .linies { position: absolute; inset: 0; width: 100%; height: 100%; animation: apareix 0.5s 0.7s ease both; }
 .linies line { stroke: #cfc5b8; stroke-width: 2; }
 button.node {

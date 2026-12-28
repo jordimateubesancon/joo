@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { carregaElements, carregaVincles, urls } from '../api'
-import { aNom, dedueix } from '../familia'
+import { dedueix } from '../familia'
 import { anell, avanca, disposicio, llegeixPas, netejaCami, nomPas } from '../graf'
 import { TIPUS, nomGraf, nomTipus, ordena } from '../text'
 import Rodona from './Rodona'
@@ -25,7 +25,7 @@ function Mosaic({ membres }) {
  * Vista graf: un element al centre i els seus connectats al voltant. Tocar-ne un el porta
  * al centre; tocar el centre n'obre la vista. Si n'hi ha molts, van per grups (fills, amics, llocs…):
  * cada toc baixa un nivell. Cada relació surt sempre al mateix lloc (graf.js). S'obre amb la
- * protagonista, i s'hi torna amb el botó de dalt.
+ * protagonista, i s'hi torna pel camí de dalt, on sempre és la primera.
  * El camí viu a App perquè es conservi en tornar d'una fitxa.
  */
 export default function Graf({ jo, cami, setCami, enObrir }) {
@@ -63,7 +63,7 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
     return () => ro.disconnect()
   }, [!!arrel])
 
-  // Amb un camí llarg, es veu sempre l'últim pas
+  // Amb un camí llarg, es veu sempre l'últim pas (la protagonista queda fixa a l'esquerra)
   useEffect(() => {
     if (molla.current) molla.current.scrollLeft = molla.current.scrollWidth
     // Si s'havia baixat fins a la franja, es torna a dalt: el centre nou s'ha de veure
@@ -109,27 +109,16 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
 
   return (
     <div className={`graf${passos.length > 1 ? '' : ' inici'}`} ref={dalt}>
-      {passos.length > 1 && (
-        <div className="torna">
-          <button onClick={() => ves(arrel.id)}>
-            <Rodona element={arrel} />
-            Torna {aNom(nomGraf(arrel), arrel.atributs.genere)}
-          </button>
-        </div>
-      )}
       <nav className="cami" aria-label="Camí" ref={molla}>
-        {passos.map((p, i) =>
-          // Quan hi ha el botó per tornar-hi, no cal repetir la protagonista
-          i === 0 && passos.length > 1 ? null : (
-          <span key={p}>
-            {i > 1 && <span aria-hidden="true">›</span>}
+        {passos.map((p, i) => (
+          <span key={p} className={i ? '' : 'arrel'}>
+            {i > 0 && <span aria-hidden="true">›</span>}
             <button onClick={() => ves(p)} aria-current={p === pas ? 'page' : undefined}>
               {i === 0 && <Rodona element={arrel} />}
               {nomPas(p, dades.elements, dades.vincles)}
             </button>
           </span>
-          ),
-        )}
+        ))}
       </nav>
 
       <div className="llenc" ref={llenc} style={d ? { height: d.alt } : undefined}>
