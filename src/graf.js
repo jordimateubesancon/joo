@@ -1,4 +1,5 @@
 // Càlculs de la vista graf, sense React: qui surt al voltant del centre i on es posa.
+import { deNom, llista, nomDePila, paraulaFills, paresDe } from './familia'
 import { ROLS, esPersona, llegeixVincle, paraulaRol, rolDe } from './relacions'
 import { TIPUS } from './text'
 
@@ -17,11 +18,13 @@ const GRUPS = ['parella', 'fill', 'net', 'pare', 'avi', 'germa', 'amic', 'person
 
 /**
  * Un pas del camí és el text "id" (un element al centre), "id#grup" (un grup dels seus
- * connectats) o "id#grup#2" (la segona pàgina d'un grup molt gran).
+ * connectats) o "id#grup#2" (la segona pàgina d'un grup molt gran). Els néts van per
+ * famílies: "id#net@fill" són els que són fills d'aquell fill.
  */
 export function llegeixPas(pas) {
-  const [id, grup = null, pag = '1'] = pas.split('#')
-  return { id, grup, pag: Number(pag) }
+  const [id, g = null, pag = '1'] = pas.split('#')
+  const [grup, familia = null] = g?.split('@') ?? [null]
+  return { id, grup, familia, pag: Number(pag) }
 }
 
 /** Ordena per grups: [{ grup, membres }], sense els buits. */
@@ -45,9 +48,12 @@ export function nomGrup(grup, tots) {
 }
 
 export function nomPas(pas, elements, vincles) {
-  const { id, grup, pag } = llegeixPas(pas)
+  const { id, grup, familia, pag } = llegeixPas(pas)
   if (!grup) return elements.find((e) => e.id === id)?.nom || '(sense nom)'
-  const nom = nomGrup(grup, veins(id, elements, vincles))
+  const tots = veins(id, elements, vincles)
+  const nom = familia
+    ? (families(id, tots.filter((v) => v.grup === grup), elements, vincles).find((f) => f.fill === familia)?.nom ?? '')
+    : nomGrup(grup, tots)
   return pag > 1 ? `${nom} (${pag})` : nom
 }
 
@@ -91,22 +97,65 @@ function veins(id, elements, vincles) {
 }
 
 /**
+ * Reparteix els néts de `id` pel fill de qui vénen: [{ fill, membres, dequi, nom }]. `dequi`
+ * és "del Joan i la Teresa" (l'altre progenitor, només si és el mateix per a tots). Els que
+ * no se sap de qui són fills queden junts amb fill null.
+ */
+function families(id, nets, elements, vincles) {
+  const perId = new Map(elements.map((e) => [e.id, e]))
+  const pares = paresDe(vincles)
+  const grups = new Map()
+  for (const v of nets) {
+    const seus = [...(pares.get(v.element.id) ?? [])]
+    const fill = seus.find((p) => pares.get(p)?.has(id) && perId.has(p)) ?? null
+    grups.set(fill, [...(grups.get(fill) ?? []), v])
+  }
+  return [...grups].map(([fill, membres]) => {
+    if (!fill) return { fill, membres }
+    const germans = membres.map((v) => v.element)
+    const altres = [...pares.get(germans[0].id)].filter((p) => p !== fill && perId.has(p))
+    const comuns = altres.filter((p) => germans.every((g) => pares.get(g.id).has(p)))
+    const dequi = llista(
+      [fill, ...comuns].map((p, i) => {
+        const { nom, atributs } = perId.get(p)
+        const de = deNom(nomDePila(nom, germans), atributs.genere)
+        // "del Joan i la Teresa": el "de" només es diu un cop
+        return i ? de.replace(/^del /, 'el ').replace(/^(de |d')/, '') : de
+      }),
+    )
+    const que = paraulaFills(germans)
+    return { fill, membres, dequi, nom: `${que.charAt(0).toUpperCase()}${que.slice(1)} ${dequi}` }
+  })
+}
+
+/**
  * El que surt al voltant del centre: { pas, element, vincle }; si és un grup,
  * { pas, nom, membres }; si és una pàgina més, { pas, nom, resta }.
  */
 export function anell(pas, elements, vincles) {
-  const { id, grup, pag } = llegeixPas(pas)
+  const { id, grup, familia, pag } = llegeixPas(pas)
   const tots = veins(id, elements, vincles)
 
   if (grup) {
     // El nom del grup ja diu la relació: no es repeteix a cadascú
-    const delGrup = tots.filter((v) => v.grup === grup).map((v) => (esRol(grup) ? { ...v, vincle: '' } : v))
+    let delGrup = tots.filter((v) => v.grup === grup).map((v) => (esRol(grup) ? { ...v, vincle: '' } : v))
+    if (grup === 'net') {
+      const fams = families(id, delGrup, elements, vincles)
+      if (familia) delGrup = fams.find((f) => f.fill === familia)?.membres ?? []
+      else if (fams.length > 1)
+        // Els germans, junts. Un nét sol surt directament, dient de qui és
+        delGrup = fams.flatMap(({ fill, membres, dequi, nom }) =>
+          fill && membres.length > 1
+            ? [{ pas: `${id}#net@${fill}`, nom, membres: membres.map((v) => v.element) }]
+            : membres.map((v) => ({ ...v, vincle: dequi ?? '' })),
+        )
+    }
     if (delGrup.length <= MAX_ANELL) return delGrup
     const perPag = MAX_ANELL - 1 // un lloc és per a "Més"
     const fins = pag * perPag
     const resta = delGrup.length - fins
     const surten = delGrup.slice(fins - perPag, fins)
-    return resta > 0 ? [...surten, { pas: `${id}#${grup}#${pag + 1}`, nom: 'Més', resta }] : surten
+    return resta > 0 ? [...surten, { pas: `${id}#${grup}${familia ? `@${familia}` : ''}#${pag + 1}`, nom: 'Més', resta }] : surten
   }
 
   if (tots.length <= MAX_SENSE_GRUPS) return tots

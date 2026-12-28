@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { canviaVincle, connecta, posaGenere, treuVincle } from '../api'
+import { canviaVincle, connecta, posaGenere, posaPare, preguntesFamilia, treuVincle } from '../api'
+import { deNom, llista, nomDePila, paraulaFills } from '../familia'
 import { MAX_SENSE_GRUPS, esRol, nomGrup, perGrups } from '../graf'
 import { ROLS, esPersona, llegeixVincle, paraulaRol, rolDe, vincleDeRol } from '../relacions'
 import { VINCLE_SENSE_PARAULA, tipusVincle } from '../text'
@@ -7,6 +8,12 @@ import TriaElement from './TriaElement'
 
 /** El lloc d'un altre element ('on'): es veu des d'aquí, però la paraula no es pot canviar. */
 const esLloc = (c) => c.tipus === 'on'
+
+/** "La Mariona i la Rut també són filles de la Teresa?" */
+function textPregunta({ pare, fills }) {
+  const noms = llista(fills.map((f) => f.nom))
+  return `${noms} també ${fills.length > 1 ? 'són' : 'és'} ${paraulaFills(fills)} ${deNom(nomDePila(pare.nom, fills), pare.atributs.genere)}?`
+}
 
 /** Ell o ella: només es pregunta si encara no se sap. Fa falta per dir "fill" o "filla". */
 function Genere({ nom, enTriar, desant }) {
@@ -32,24 +39,28 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
   const [mode, setMode] = useState(null) // null | 'tria' | 'edita'
   const [obert, setObert] = useState(null) // vincle que s'està editant
   const [canvi, setCanvi] = useState(null) // el que s'hi ha posat: { rol, text }
+  const [preguntes, setPreguntes] = useState([]) // [{ pare, fills }]: "També és filla de la Teresa?"
   const [desant, setDesant] = useState(false)
   const [error, setError] = useState(null)
 
   const socPersona = esPersona(element.tipus)
   const entrePersones = (c) => socPersona && esPersona(c.tipusElement)
-  const llegeix = (c) =>
+  const deduit = (c) => ROLS.find((r) => r.id === c.rolDeduit)
+  /** Com es llegeix el que s'ha dit a mà, sense el que es dedueix. */
+  const llegeixDit = (c) =>
     llegeixVincle({
       tipus: c.tipus,
       socOrigen: c.sentit === 'surt',
       entrePersones: entrePersones(c),
       genere: c.atributs?.genere,
     })
+  const llegeix = (c) => llegeixDit(c) ?? (deduit(c) ? paraulaRol(deduit(c), c.atributs?.genere) : null)
 
   /** Com està ara: el rol ('' si cap, 'altra' si és una paraula lliure) i la paraula. */
   function actual(c) {
     const rol = entrePersones(c) && rolDe(c.tipus, c.sentit === 'surt')
     if (rol) return { rol: rol.id, text: '' }
-    const text = llegeix(c) ?? ''
+    const text = llegeixDit(c) ?? ''
     return { rol: text ? 'altra' : '', text }
   }
   const valor = (c) => canvi ?? actual(c)
@@ -75,7 +86,7 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
   /** Es connecta de seguida; com, opcional, es pot dir després. Si ja ho estava, s'edita. */
   const tria = (altre) =>
     fes(async () => {
-      let vincle = connectats.find((c) => c.id === altre.id)?.vincle
+      let vincle = connectats.find((c) => c.id === altre.id && !c.deduit)?.vincle
       if (!vincle) {
         vincle = await connecta(jo.id, element.id, altre.id)
         await enCanviar()
@@ -101,10 +112,22 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
       if (a.rol !== b.rol || a.text !== b.text.trim()) {
         await canviaVincle(c.vincle, nou(c))
         await enCanviar()
+        if (['pare', 'fill', 'parella'].includes(b.rol)) setPreguntes(await preguntesFamilia(jo.id, element.id, c.id))
       }
       edita(null)
     })
   }
+
+  /** Resposta a la primera pregunta. Si és que no, no es torna a fer fins que es canviï la relació. */
+  const respon = (si) =>
+    fes(async () => {
+      const [{ pare, fills }, ...resta] = preguntes
+      if (si) {
+        for (const f of fills) await posaPare(jo.id, pare.id, f.id)
+        await enCanviar()
+      }
+      setPreguntes(resta)
+    })
 
   function treu(c) {
     if (!confirm(`Vols treure la connexió amb ${c.nom || '(sense nom)'}? L'element i les notes es queden.`)) return
@@ -136,7 +159,7 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
     )
     if (!entrePersones(c)) return paraula
     // Una paraula escrita des de l'altra fitxa: aquí no es llegeix, però s'ha de saber que hi és
-    const alAltra = !llegeix(c) && c.tipus !== VINCLE_SENSE_PARAULA && !canvi
+    const alAltra = !llegeixDit(c) && c.tipus !== VINCLE_SENSE_PARAULA && !canvi
     return (
       <>
         <select
@@ -145,7 +168,7 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
           aria-label={`Què és ${c.nom}`}
           onChange={(e) => canvia(c, { rol: e.target.value, text: '' })}
         >
-          <option value="">Què és?</option>
+          <option value="">{deduit(c) ? `${paraulaRol(deduit(c), c.atributs?.genere)} (ho dedueix joO)` : 'Què és?'}</option>
           {ROLS.map((r) => (
             <option key={r.id} value={r.id}>
               {paraulaRol(r, c.atributs?.genere)}
@@ -166,11 +189,26 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
   // Els mateixos grups que al graf. Amb poques connexions, una sola llista sense títols
   const ambGrup = connectats.map((c) => {
     const rol = entrePersones(c) && rolDe(c.tipus, c.sentit === 'surt')
-    return { element: c, grup: rol ? rol.id : esPersona(c.tipusElement) ? 'persona' : c.tipusElement }
+    return { element: c, grup: rol ? rol.id : c.rolDeduit ? c.rolDeduit : esPersona(c.tipusElement) ? 'persona' : c.tipusElement }
   })
   const agrupa = connectats.length > MAX_SENSE_GRUPS
   const grups = agrupa ? perGrups(ambGrup) : connectats.length ? [{ grup: null, membres: ambGrup }] : []
   const editant = mode === 'edita'
+
+  /** El que es dedueix no s'edita: es canvia posant bé els pares. */
+  const perQue = (c) => (
+    <div className="enllac connexio">
+      <strong>{c.nom || '(sense nom)'}</strong>
+      <p className="ajuda">
+        {llegeix(c)}: ho dedueix joO, perquè{' '}
+        {c.tipus === 'rel:germans' ? 'tenen el mateix pare o la mateixa mare' : 'sap qui són els pares'}. Si no és així, canvia els
+        pares.
+      </p>
+      <button type="button" className="discret" onClick={() => enObrir(c.id)}>
+        Obre la seva fitxa
+      </button>
+    </div>
+  )
 
   const editor = (c) => (
     <form className="enllac connexio" onSubmit={(e) => desa(e, c)}>
@@ -202,6 +240,19 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
     <section>
       <h2>Connectats{agrupa && ` (${connectats.length})`}</h2>
       {error && <p className="error">{error.message}</p>}
+      {preguntes.length > 0 && (
+        <div className="avis" role="status">
+          <p>{textPregunta(preguntes[0])}</p>
+          <div className="botons-fila">
+            <button className="principal" onClick={() => respon(true)} disabled={desant}>
+              Sí
+            </button>
+            <button onClick={() => respon(false)} disabled={desant}>
+              No
+            </button>
+          </div>
+        </div>
+      )}
       {!connectats.length && <p className="ajuda">Encara cap.</p>}
       {editant && <p className="ajuda">Toca la connexió que vulguis canviar o treure.</p>}
 
@@ -227,7 +278,7 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
                 )
               })}
             </div>
-            {c && <div key={c.vincle}>{editor(c)}</div>}
+            {c && <div key={c.vincle}>{c.deduit ? perQue(c) : editor(c)}</div>}
           </div>
         )
       })}
