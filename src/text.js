@@ -9,6 +9,7 @@ export function nFotos(n) {
 /** Tipus d'element que es poden crear, amb el nom en singular i en plural (filtres). */
 export const TIPUS = [
   { id: 'persona', u: 'Persona', pl: 'Persones' },
+  { id: 'animal', u: 'Animal', pl: 'Animals' },
   { id: 'etapa', u: 'Etapa', pl: 'Etapes' },
   { id: 'lloc', u: 'Lloc', pl: 'Llocs' },
   { id: 'fet', u: 'Fet', pl: 'Fets' },

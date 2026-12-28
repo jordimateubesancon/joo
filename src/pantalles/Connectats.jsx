@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { canviaVincle, connecta, posaGenere, posaPare, preguntesFamilia, treuVincle } from '../api'
 import { deNom, llista, nomDePila, paraulaFills } from '../familia'
 import { MAX_SENSE_GRUPS, esRol, nomGrup, perGrups } from '../graf'
-import { ROLS, esPersona, llegeixVincle, paraulaRol, rolDe, vincleDeRol } from '../relacions'
+import { ROLS, esPersona, esViu, llegeixVincle, paraulaRol, rolDe, vincleDeRol } from '../relacions'
 import { VINCLE_SENSE_PARAULA, tipusVincle } from '../text'
 import TriaElement from './TriaElement'
 
@@ -45,13 +45,14 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
 
   const socPersona = esPersona(element.tipus)
   const entrePersones = (c) => socPersona && esPersona(c.tipusElement)
+  const entreVius = (c) => esViu(element.tipus) && esViu(c.tipusElement)
   const deduit = (c) => ROLS.find((r) => r.id === c.rolDeduit)
   /** Com es llegeix el que s'ha dit a mà, sense el que es dedueix. */
   const llegeixDit = (c) =>
     llegeixVincle({
       tipus: c.tipus,
       socOrigen: c.sentit === 'surt',
-      entrePersones: entrePersones(c),
+      entreVius: entreVius(c),
       genere: c.atributs?.genere,
     })
   const llegeix = (c) => llegeixDit(c) ?? (deduit(c) ? paraulaRol(deduit(c), c.atributs?.genere) : null)
@@ -98,7 +99,8 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
   /** El que s'ha de desar d'una connexió, segons el que s'hi ha posat. */
   function nou(c) {
     const { rol, text } = valor(c)
-    if (!entrePersones(c)) return { tipus: tipusVincle(text) }
+    if (!entreVius(c)) return { tipus: tipusVincle(text) }
+    if (!entrePersones(c)) return { origen: element.id, desti: c.id, tipus: tipusVincle(text) }
     const triat = ROLS.find((r) => r.id === rol)
     if (triat) return vincleDeRol(triat, element.id, c.id)
     // La paraula lliure es llegeix des d'aquí: l'origen ha de ser aquesta fitxa
@@ -152,14 +154,25 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
       <input
         autoFocus
         value={text}
-        placeholder={entrePersones(c) ? 'la sogra, la veïna…' : 'hi va néixer, la feia a… (opcional)'}
+        placeholder={entrePersones(c) ? 'la sogra, la veïna…' : entreVius(c) ? 'la seva gossa… (opcional)' : 'hi va néixer, la feia a… (opcional)'}
         aria-label={`Com es connecta amb ${c.nom}`}
         onChange={(e) => canvia(c, { text: e.target.value })}
       />
     )
-    if (!entrePersones(c)) return paraula
     // Una paraula escrita des de l'altra fitxa: aquí no es llegeix, però s'ha de saber que hi és
     const alAltra = !llegeixDit(c) && c.tipus !== VINCLE_SENSE_PARAULA && !canvi
+    const avis = alAltra && (
+      <span className="ajuda sencer">
+        A la fitxa de {c.nom} hi diu «{c.tipus}». Si hi poses una altra cosa, la substitueix.
+      </span>
+    )
+    if (!entrePersones(c))
+      return (
+        <>
+          {paraula}
+          {entreVius(c) && avis}
+        </>
+      )
     return (
       <>
         <select
@@ -177,11 +190,7 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
           <option value="altra">una altra cosa…</option>
         </select>
         {rol === 'altra' && paraula}
-        {alAltra && (
-          <span className="ajuda sencer">
-            A la fitxa de {c.nom} hi diu «{c.tipus}». Si tries una relació, la substitueix.
-          </span>
-        )}
+        {avis}
       </>
     )
   }
