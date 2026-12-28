@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { canviaVincle, connecta, posaGenere, treuVincle } from '../api'
+import { MAX_SENSE_GRUPS, esRol, nomGrup, perGrups } from '../graf'
 import { ROLS, esPersona, llegeixVincle, paraulaRol, rolDe, vincleDeRol } from '../relacions'
 import { VINCLE_SENSE_PARAULA, tipusVincle } from '../text'
 import TriaElement from './TriaElement'
@@ -24,12 +25,13 @@ function Genere({ nom, enTriar, desant }) {
 /**
  * Els elements connectats de la fitxa: navegar-hi, connectar-ne de nous sense escriure cap
  * nota, dir com es connecten i treure'n. Entre persones es tria la relació d'una llista.
+ * Si n'hi ha moltes, van per grups, com al graf. S'editen d'una en una, al seu lloc.
  * enCanviar torna a carregar els connectats; enGenere avisa que ja se sap el d'aquesta fitxa.
  */
 export default function Connectats({ jo, element, connectats, enObrir, enCanviar, enGenere }) {
   const [mode, setMode] = useState(null) // null | 'tria' | 'edita'
-  const [canvis, setCanvis] = useState({}) // { [vincle]: { rol, text } }
-  const [focus, setFocus] = useState(null) // vincle que s'acaba de triar
+  const [obert, setObert] = useState(null) // vincle que s'està editant
+  const [canvi, setCanvi] = useState(null) // el que s'hi ha posat: { rol, text }
   const [desant, setDesant] = useState(false)
   const [error, setError] = useState(null)
 
@@ -50,8 +52,8 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
     const text = llegeix(c) ?? ''
     return { rol: text ? 'altra' : '', text }
   }
-  const valor = (c) => canvis[c.vincle] ?? actual(c)
-  const canvia = (c, canvi) => setCanvis({ ...canvis, [c.vincle]: { ...valor(c), ...canvi } })
+  const valor = (c) => canvi ?? actual(c)
+  const canvia = (c, nou) => setCanvi({ ...valor(c), ...nou })
 
   async function fes(accio) {
     setDesant(true)
@@ -64,10 +66,10 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
     setDesant(false)
   }
 
-  function tanca() {
-    setMode(null)
-    setCanvis({})
-    setFocus(null)
+  /** Obre una connexió per editar-la, o tanca la que hi hagi (null). */
+  function edita(vincle) {
+    setObert(vincle)
+    setCanvi(null)
   }
 
   /** Es connecta de seguida; com, opcional, es pot dir després. Si ja ho estava, s'edita. */
@@ -78,8 +80,8 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
         vincle = await connecta(jo.id, element.id, altre.id)
         await enCanviar()
       }
-      setFocus(vincle)
-      setMode('edita')
+      setMode(null)
+      edita(vincle)
     })
 
   /** El que s'ha de desar d'una connexió, segons el que s'hi ha posat. */
@@ -92,16 +94,15 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
     return { origen: element.id, desti: c.id, tipus: rol === 'altra' ? tipusVincle(text) : VINCLE_SENSE_PARAULA }
   }
 
-  function desa(e) {
+  function desa(e, c) {
     e.preventDefault()
     fes(async () => {
-      const canviades = connectats.filter((c) => {
-        const [a, b] = [actual(c), valor(c)]
-        return a.rol !== b.rol || a.text !== b.text.trim()
-      })
-      await Promise.all(canviades.map((c) => canviaVincle(c.vincle, nou(c))))
-      if (canviades.length) await enCanviar()
-      tanca()
+      const [a, b] = [actual(c), valor(c)]
+      if (a.rol !== b.rol || a.text !== b.text.trim()) {
+        await canviaVincle(c.vincle, nou(c))
+        await enCanviar()
+      }
+      edita(null)
     })
   }
 
@@ -110,6 +111,7 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
     fes(async () => {
       await treuVincle(c.vincle)
       await enCanviar()
+      edita(null)
     })
   }
 
@@ -125,7 +127,7 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
     const { rol, text } = valor(c)
     const paraula = (
       <input
-        autoFocus={c.vincle === focus}
+        autoFocus
         value={text}
         placeholder={entrePersones(c) ? 'la sogra, la veïna…' : 'hi va néixer, la feia a… (opcional)'}
         aria-label={`Com es connecta amb ${c.nom}`}
@@ -134,11 +136,11 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
     )
     if (!entrePersones(c)) return paraula
     // Una paraula escrita des de l'altra fitxa: aquí no es llegeix, però s'ha de saber que hi és
-    const alAltra = !llegeix(c) && c.tipus !== VINCLE_SENSE_PARAULA && !canvis[c.vincle]
+    const alAltra = !llegeix(c) && c.tipus !== VINCLE_SENSE_PARAULA && !canvi
     return (
       <>
         <select
-          autoFocus={c.vincle === focus}
+          autoFocus
           value={rol}
           aria-label={`Què és ${c.nom}`}
           onChange={(e) => canvia(c, { rol: e.target.value, text: '' })}
@@ -161,67 +163,105 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
     )
   }
 
+  // Els mateixos grups que al graf. Amb poques connexions, una sola llista sense títols
+  const ambGrup = connectats.map((c) => {
+    const rol = entrePersones(c) && rolDe(c.tipus, c.sentit === 'surt')
+    return { element: c, grup: rol ? rol.id : esPersona(c.tipusElement) ? 'persona' : c.tipusElement }
+  })
+  const agrupa = connectats.length > MAX_SENSE_GRUPS
+  const grups = agrupa ? perGrups(ambGrup) : connectats.length ? [{ grup: null, membres: ambGrup }] : []
+  const editant = mode === 'edita'
+
+  const editor = (c) => (
+    <form className="enllac connexio" onSubmit={(e) => desa(e, c)}>
+      <strong>{c.nom || '(sense nom)'}</strong>
+      {entrePersones(c) && !element.atributs.genere && (
+        <Genere nom={element.nom} desant={desant} enTriar={(g) => genereDe(element.id, g)} />
+      )}
+      {entrePersones(c) && !c.atributs?.genere && (
+        <Genere nom={c.nom} desant={desant} enTriar={(g) => genereDe(c.id, g)} />
+      )}
+      {camp(c)}
+      <div className="botons-fila sencer">
+        {!esLloc(c) && (
+          <button type="submit" className="principal" disabled={desant}>
+            Desa
+          </button>
+        )}
+        <button type="button" className="discret" onClick={() => edita(null)}>
+          Cancel·la
+        </button>
+        <button type="button" className="discret treu" onClick={() => treu(c)} disabled={desant}>
+          Treu la connexió
+        </button>
+      </div>
+    </form>
+  )
+
   return (
     <section>
-      <h2>Connectats</h2>
+      <h2>Connectats{agrupa && ` (${connectats.length})`}</h2>
       {error && <p className="error">{error.message}</p>}
+      {!connectats.length && <p className="ajuda">Encara cap.</p>}
+      {editant && <p className="ajuda">Toca la connexió que vulguis canviar o treure.</p>}
 
-      {mode === 'edita' ? (
-        <form className="enllacos" onSubmit={desa}>
-          {!element.atributs.genere && connectats.some(entrePersones) && (
-            <Genere nom={element.nom} desant={desant} enTriar={(g) => genereDe(element.id, g)} />
-          )}
-          {connectats.map((c) => (
-            <div key={c.vincle} className="enllac connexio">
-              <strong>{c.nom || '(sense nom)'}</strong>
-              {entrePersones(c) && !c.atributs?.genere && (
-                <Genere nom={c.nom} desant={desant} enTriar={(g) => genereDe(c.id, g)} />
-              )}
-              {camp(c)}
-              <button type="button" className="discret" onClick={() => treu(c)} disabled={desant}>
-                Treu
-              </button>
-            </div>
-          ))}
-          <div className="botons-fila">
-            <button type="submit" className="principal" disabled={desant}>
-              Desa
-            </button>
-            <button type="button" className="discret" onClick={tanca}>
-              Cancel·la
-            </button>
-          </div>
-        </form>
-      ) : (
-        <>
-          {connectats.length === 0 ? (
-            <p className="ajuda">Encara cap.</p>
-          ) : (
+      {grups.map(({ grup, membres }) => {
+        const c = membres.find((m) => m.element.vincle === obert)?.element
+        return (
+          <div key={grup ?? 'tots'} className="grup">
+            {grup && <h3>{nomGrup(grup, ambGrup)}</h3>}
             <div className="xips">
-              {connectats.map((c) => (
-                <button key={c.vincle} className="xip" onClick={() => enObrir(c.id)}>
-                  {c.nom || '(sense nom)'}
-                  {llegeix(c) && <small> · {llegeix(c)}</small>}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="connexions-accions">
-            {mode === 'tria' ? (
-              <TriaElement jo={jo} excloure={[element.id]} enTriar={tria} enCancelar={tanca} />
-            ) : (
-              <div className="botons-fila">
-                <button onClick={() => setMode('tria')}>+ Connecta</button>
-                {connectats.length > 0 && (
-                  <button className="discret" onClick={() => setMode('edita')}>
-                    Edita
+              {membres.map(({ element: m }) => {
+                // El títol del grup ja diu la relació ("Fills"): no es repeteix a cadascú
+                const paraula = !(grup && esRol(grup)) && llegeix(m)
+                return (
+                  <button
+                    key={m.vincle}
+                    className={`xip${editant ? ' editable' : ''}${m.vincle === obert ? ' obert' : ''}`}
+                    aria-expanded={editant ? m.vincle === obert : undefined}
+                    onClick={() => (editant ? edita(m.vincle === obert ? null : m.vincle) : enObrir(m.id))}
+                  >
+                    {m.nom || '(sense nom)'}
+                    {paraula && <small> · {paraula}</small>}
                   </button>
-                )}
-              </div>
+                )
+              })}
+            </div>
+            {c && <div key={c.vincle}>{editor(c)}</div>}
+          </div>
+        )
+      })}
+
+      <div className="connexions-accions">
+        {mode === 'tria' ? (
+          <TriaElement jo={jo} excloure={[element.id]} enTriar={tria} enCancelar={() => setMode(null)} />
+        ) : editant ? (
+          <button
+            onClick={() => {
+              setMode(null)
+              edita(null)
+            }}
+          >
+            Fet
+          </button>
+        ) : (
+          <div className="botons-fila">
+            <button
+              onClick={() => {
+                setMode('tria')
+                edita(null)
+              }}
+            >
+              + Connecta
+            </button>
+            {connectats.length > 0 && (
+              <button className="discret" onClick={() => setMode('edita')}>
+                Edita
+              </button>
             )}
           </div>
-        </>
-      )}
+        )}
+      </div>
     </section>
   )
 }
