@@ -3,7 +3,7 @@ import {
   afegeixFotos, amagaNota, carregaEtapes, carregaFitxa, carregaNotes, carregaPendents, creaPendent, desaElement,
   eliminaElement, eliminaFotos, fesPrincipal, fotosCompartides, intercanviaOrdre, marcaFet, posaLloc, treuFotos,
 } from '../api'
-import { esPersona } from '../relacions'
+import { esPersona, rolDe } from '../relacions'
 import { TIPUS, anysFotos, dia, nFotos, nomTipus, qui } from '../text'
 import Anota from './Anota'
 import Connectats from './Connectats'
@@ -92,9 +92,11 @@ export default function Fitxa({ jo, id, enObrir, enEliminar }) {
   async function elimina() {
     const n = fitxa.connectats.filter((c) => !c.deduit).length + (fitxa.on ? 1 : 0)
     const seves = notes.filter((x) => !x.altres.length).length
+    const teFills = fitxa.connectats.some((c) => rolDe(c.tipus, c.sentit === 'surt')?.id === 'fill')
     const avis = [
       `Vols eliminar «${fitxa.nom || 'sense nom'}»?`,
       n > 0 && `Té ${n === 1 ? '1 connexió, que es perdrà' : `${n} connexions, que es perdran`}. Els altres elements es queden.`,
+      teFills && 'Com que té fills, es poden perdre relacions de germans, avis i néts que joO dedueix.',
       seves > 0 && (seves === 1 ? 'També deixarà de sortir 1 nota.' : `També deixaran de sortir ${seves} notes.`),
       fitxa.fotos.length > 0 && `${nFotos(fitxa.fotos.length)} ${fitxa.fotos.length === 1 ? 'es queda' : 'es queden'} a «Fotos».`,
       'No es pot desfer des de l\'app.',
