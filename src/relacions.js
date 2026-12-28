@@ -19,6 +19,9 @@ export const ROLS = [
 
 export const esPersona = (tipus) => tipus === 'persona' || tipus === 'protagonista'
 
+/** Persones i animals: entre ells, una paraula lliure ("la seva gossa") només s'entén des d'un costat. */
+export const esViu = (tipus) => esPersona(tipus) || tipus === 'animal'
+
 /** La paraula d'un rol segons el gènere ('ell', 'ella' o res) de qui el té. */
 export const paraulaRol = (rol, genere) => rol.paraules[genere === 'ell' ? 0 : genere === 'ella' ? 1 : 2]
 
@@ -33,13 +36,13 @@ export function vincleDeRol(rol, id, altre) {
 
 /**
  * Com es llegeix un vincle des d'un costat, o null si no hi ha res a dir.
- * Una paraula lliure entre persones ("la sogra") només es llegeix des d'on s'ha escrit:
+ * Una paraula lliure entre persones o animals ("la sogra") només es llegeix des d'on s'ha escrit:
  * des de l'altre costat voldria dir el contrari.
  */
-export function llegeixVincle({ tipus, socOrigen, entrePersones, genere }) {
+export function llegeixVincle({ tipus, socOrigen, entreVius, genere }) {
   if (tipus === VINCLE_SENSE_PARAULA) return null
   if (tipus === 'on') return socOrigen ? 'on' : 'aquí'
   const rol = rolDe(tipus, socOrigen)
   if (rol) return paraulaRol(rol, genere)
-  return entrePersones && !socOrigen ? null : tipus
+  return entreVius && !socOrigen ? null : tipus
 }

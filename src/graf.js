@@ -1,6 +1,6 @@
 // Càlculs de la vista graf, sense React: qui surt al voltant del centre i on es posa.
 import { deNom, llista, nomDePila, paraulaFills, paresDe } from './familia'
-import { ROLS, esPersona, llegeixVincle, paraulaRol, rolDe } from './relacions'
+import { ROLS, esPersona, esViu, llegeixVincle, paraulaRol, rolDe } from './relacions'
 import { TIPUS } from './text'
 
 export const esRol = (grup) => ROLS.some((r) => r.id === grup)
@@ -14,7 +14,7 @@ export const MAX_ANELL = 12
  * Els grups, en l'ordre en què surten. Les persones s'agrupen per la relació amb qui hi ha al
  * centre (fills, néts, amics…) i no com a "persones"; 'persona' són les que no en tenen cap.
  */
-const GRUPS = ['parella', 'fill', 'net', 'pare', 'avi', 'germa', 'amic', 'persona', 'lloc', 'etapa', 'fet', 'saber']
+const GRUPS = ['parella', 'fill', 'net', 'pare', 'avi', 'germa', 'amic', 'persona', 'animal', 'lloc', 'etapa', 'fet', 'saber']
 
 /**
  * Un pas del camí és el text "id" (un element al centre), "id#grup" (un grup dels seus
@@ -81,8 +81,9 @@ function veins(id, elements, vincles) {
     const altre = perId.get(socOrigen ? v.desti : v.desti === id ? v.origen : null)
     if (!altre || altre.id === id) continue
     const entrePersones = esPersona(perId.get(id)?.tipus) && esPersona(altre.tipus)
+    const entreVius = esViu(perId.get(id)?.tipus) && esViu(altre.tipus)
     const t = trobats.get(altre.id) ?? { paraules: [], rol: null }
-    const p = llegeixVincle({ tipus: v.tipus, socOrigen, entrePersones, genere: altre.atributs.genere })
+    const p = llegeixVincle({ tipus: v.tipus, socOrigen, entreVius, genere: altre.atributs.genere })
     if (p && !t.paraules.includes(p)) t.paraules.push(p)
     if (entrePersones) t.rol ??= rolDe(v.tipus, socOrigen)?.id ?? null
     trobats.set(altre.id, t)

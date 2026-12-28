@@ -68,7 +68,7 @@ export default function TriaElement({ jo, tipus, tipusNou = 'persona', excloure 
             </button>
             {!tipus && (
               <select value={nouTipus} onChange={(e) => setNouTipus(e.target.value)} aria-label="Tipus del nou">
-                {['persona', 'lloc', 'fet', 'saber', 'etapa'].map((t) => (
+                {['persona', 'animal', 'lloc', 'fet', 'saber', 'etapa'].map((t) => (
                   <option key={t} value={t}>
                     {nomTipus(t)}
                   </option>
