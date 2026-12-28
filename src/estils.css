@@ -235,26 +235,38 @@ label.boto.principal { background: var(--accent); border-color: var(--accent); c
 .cami > span { flex: none; display: flex; align-items: center; color: var(--suau); }
 .cami button { min-height: 44px; padding: 0 0.4em; border: none; background: none; color: var(--accent); white-space: nowrap; display: flex; align-items: center; gap: 0.4em; }
 .cami button[aria-current] { color: var(--text); font-weight: 600; }
-.cami .arrel { position: sticky; left: 0; z-index: 1; background: var(--fons); }
 .cami .rodona { width: 40px; height: 40px; }
 
-.llenc { position: relative; overflow: hidden; height: clamp(530px, calc(100dvh - 210px), 700px); }
-.linies { position: absolute; inset: 0; width: 100%; height: 100%; animation: apareix 0.5s 0.2s ease both; }
+.llenc { position: relative; min-height: 320px; transition: height 0.9s ease-in-out; }
+.graf { scroll-margin-top: 0.5em; }
+.franja { position: absolute; left: -1em; right: -1em; bottom: 0; background: #f1ebe2; transition: top 0.9s ease-in-out; }
+.torna { position: sticky; top: 0; z-index: 2; padding: 0.4em 0; background: var(--fons); }
+.torna button {
+  width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 0.6em;
+  border: 2px solid var(--accent); font-size: 1.2rem; font-weight: 600;
+}
+.torna .rodona { width: 48px; height: 48px; }
+.linies { position: absolute; inset: 0; width: 100%; height: 100%; animation: apareix 0.5s 0.7s ease both; }
 .linies line { stroke: #cfc5b8; stroke-width: 2; }
 button.node {
   position: absolute; top: 0; left: 0; min-height: 0; padding: 0; border: none; background: none;
   display: flex; flex-direction: column; align-items: center; line-height: 1.15;
-  animation: apareix 0.4s ease; transition: transform 0.45s ease, width 0.45s ease;
+  /* Primer es mou qui ja hi era; després apareixen els nous */
+  animation: apareix 0.5s 0.6s ease both; transition: transform 0.9s ease-in-out, width 0.9s ease-in-out;
 }
-.node .rodona { width: var(--mida); height: var(--mida); transition: width 0.45s ease, height 0.45s ease; }
-.node .nom { margin-top: 3px; max-width: 100%; overflow-wrap: break-word; font-size: 13px; font-weight: 500; }
-.node small { font-size: 13px; color: var(--suau); }
+.node .rodona { width: var(--mida); height: var(--mida); transition: width 0.9s ease-in-out, height 0.9s ease-in-out; }
+.node .nom { margin-top: 3px; max-width: 100%; overflow: hidden; overflow-wrap: break-word; font-size: 16px; font-weight: 600;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.node small { font-size: 15px; color: #595959; }
 .node .nom, .node small { padding: 0 3px; border-radius: 6px; background: var(--fons); }
+.node.a-part .nom, .node.a-part small { background: none; }
+/* En obrir no hi ha res per moure: surt de seguida */
+.graf.inici button.node, .graf.inici .linies { animation-delay: 0s; }
 .node.vist .rodona { border-color: var(--accent); }
 .node.centre { z-index: 1; }
 .node.centre .rodona { border: 4px solid var(--accent); }
-.node.centre .nom { font-size: 1.1rem; font-weight: 700; }
+.node.centre .nom { font-size: 1.3rem; font-weight: 700; }
 .node.centre small { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
-  .linies, button.node, .node .rodona { animation: none; transition: none; }
+  .linies, .llenc, .franja, button.node, .node .rodona { animation: none; transition: none; }
 }

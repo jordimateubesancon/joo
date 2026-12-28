@@ -6,7 +6,7 @@ La protagonista mai la fa servir sola: és una excusa per passar una estona junt
 **Estat: prototip 2 · àlbum navegable** — joO acompanya la conversa amb tres gestos: buscar, navegar i anotar.
 
 - Inici: cercador (sense accents), filtres per tipus i llista d'elements (persones, etapes, llocs, fets, sabers).
-- Graf: la protagonista al centre i els seus connectats al voltant; tocar-ne un el porta al centre. Si n'hi ha molts, van per grups: les persones, per la relació (fills, néts, amics…). Una casella a la fitxa treu un element del graf.
+- Graf (amb el nom que hi posa ella; cada relació sempre al mateix lloc: pares a dalt, fills a baix, germans a l'esquerra, parella a la dreta, la resta en una franja): la protagonista al centre i els seus connectats al voltant; tocar-ne un el porta al centre. Si n'hi ha molts, van per grups: les persones, per la relació (fills, néts, amics…). Una casella a la fitxa treu un element del graf.
 - Fitxa: dades (nom, tipus, com l'anomena ella, quan, la recepta…) amb «Edita» al costat del nom (i eliminar l'element), fotos a pantalla completa (triar la principal, treure'n o eliminar-ne), on, connectats, notes i pendents.
 - Connectats: connectar elements sense escriure cap nota, canviar la paraula del vincle o treure'l. Entre persones es tria la relació (mare, fill, iaia, parella…) i des de l'altre costat es llegeix la inversa. Els germans, els avis i els néts es dedueixen dels pares.
 - Anota: una nota (i si ho ha dit ella), enllaçar o crear elements al moment, deixar un pendent.

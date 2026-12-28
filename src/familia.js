@@ -88,6 +88,9 @@ export function deNom(nom, genere) {
   return genere === 'ell' ? `del ${nom}` : `de la ${nom}`
 }
 
+/** "al Joan", "a la Nicole", "a l'Anna"; sense saber si és ell o ella, "a Joan". */
+export const aNom = (nom, genere) => deNom(nom, genere).replace(/^del /, 'al ').replace(/^(de |d')/, 'a ')
+
 /** "la Mariona, la Rut i la Joana" */
 export function llista(noms) {
   return noms.length < 2 ? noms.join('') : `${noms.slice(0, -1).join(', ')} i ${noms.at(-1)}`

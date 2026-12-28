@@ -44,6 +44,9 @@ export function ordena(a, b) {
   return (a.nom ?? '').localeCompare(b.nom ?? '', 'ca')
 }
 
+/** El nom que es veu al graf: com l'anomena ella i, si no se sap, el nom. */
+export const nomGraf = (e) => e.atributs?.com_lanomena?.trim() || e.nom || '(sense nom)'
+
 /** "Jordi", o "algú" si el membre encara no té nom (0004). */
 export function qui(jo, autor) {
   if (!autor) return 'algú'

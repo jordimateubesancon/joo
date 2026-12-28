@@ -1,7 +1,7 @@
 // Càlculs de la vista graf, sense React: qui surt al voltant del centre i on es posa.
 import { deNom, llista, nomDePila, paraulaFills, paresDe } from './familia'
 import { ROLS, esPersona, esViu, llegeixVincle, paraulaRol, rolDe } from './relacions'
-import { TIPUS } from './text'
+import { TIPUS, nomGraf } from './text'
 
 export const esRol = (grup) => ROLS.some((r) => r.id === grup)
 
@@ -49,7 +49,7 @@ export function nomGrup(grup, tots) {
 
 export function nomPas(pas, elements, vincles) {
   const { id, grup, familia, pag } = llegeixPas(pas)
-  if (!grup) return elements.find((e) => e.id === id)?.nom || '(sense nom)'
+  if (!grup) return nomGraf(elements.find((e) => e.id === id) ?? {})
   const tots = veins(id, elements, vincles)
   const nom = familia
     ? (families(id, tots.filter((v) => v.grup === grup), elements, vincles).find((f) => f.fill === familia)?.nom ?? '')
@@ -119,7 +119,9 @@ function families(id, nets, elements, vincles) {
     const dequi = llista(
       [fill, ...comuns].map((p, i) => {
         const { nom, atributs } = perId.get(p)
-        const de = deNom(nomDePila(nom, germans), atributs.genere)
+        // Com l'anomena ella, sense l'article ("la iaia" → "de la iaia"); si no, el nom de pila
+        const seu = atributs.com_lanomena?.trim().replace(/^(la |el |en |na |l['’])/i, '') || nomDePila(nom, germans)
+        const de = deNom(seu, atributs.genere)
         // "del Joan i la Teresa": el "de" només es diu un cop
         return i ? de.replace(/^del /, 'el ').replace(/^(de |d')/, '') : de
       }),
@@ -130,10 +132,29 @@ function families(id, nets, elements, vincles) {
 }
 
 /**
- * El que surt al voltant del centre: { pas, element, vincle }; si és un grup,
- * { pas, nom, membres }; si és una pàgina més, { pas, nom, resta }.
+ * On va cada grup. Sempre al mateix lloc, perquè no calgui tornar-lo a buscar: les
+ * generacions de dalt a baix, els germans a l'esquerra i la parella a la dreta. El que no és
+ * família va a la franja de sota.
+ */
+const ZONES = { avi: 'avis', pare: 'pares', germa: 'esquerra', parella: 'dreta', fill: 'fills', net: 'nets' }
+
+/**
+ * El que surt al voltant del centre: { pas, element, vincle, zona }; si és un grup,
+ * { pas, nom, membres, zona }; si és una pàgina més, { pas, nom, resta, zona }.
  */
 export function anell(pas, elements, vincles) {
+  const { id, grup } = llegeixPas(pas)
+  const centrePersona = esPersona(elements.find((e) => e.id === id)?.tipus)
+  return triats(pas, elements, vincles).map(({ zonaDe, ...v }) => {
+    // Dins d'un grup, tots junts: a dalt si són d'abans, a baix si no
+    if (grup) return { ...v, zona: grup === 'avi' ? 'avis' : 'fills' }
+    // D'un lloc, un fet o un saber, les persones just a sota
+    if (!centrePersona && zonaDe === 'persona') return { ...v, zona: 'fills' }
+    return { ...v, zona: ZONES[zonaDe] ?? 'franja' }
+  })
+}
+
+function triats(pas, elements, vincles) {
   const { id, grup, familia, pag } = llegeixPas(pas)
   const tots = veins(id, elements, vincles)
 
@@ -159,39 +180,68 @@ export function anell(pas, elements, vincles) {
     return resta > 0 ? [...surten, { pas: `${id}#${grup}${familia ? `@${familia}` : ''}#${pag + 1}`, nom: 'Més', resta }] : surten
   }
 
-  if (tots.length <= MAX_SENSE_GRUPS) return tots
+  const molts = tots.length > MAX_SENSE_GRUPS
   return perGrups(tots).flatMap(({ grup: g, membres }) => {
+    // Els pares sempre es veuen; al costat, on hi ha poc espai, no hi caben més de dos germans
+    const agrupa = g === 'pare' ? false : g === 'germa' ? membres.length > 2 : molts && membres.length > 1
     // Qui és sol al seu grup (la parella, un amic) surt directament, amb la seva foto
-    return membres.length > 1 ? [{ pas: `${id}#${g}`, nom: nomGrup(g, tots), membres: membres.map((v) => v.element) }] : membres
+    return agrupa
+      ? [{ pas: `${id}#${g}`, nom: nomGrup(g, tots), membres: membres.map((v) => v.element), zonaDe: g }]
+      : membres.map((v) => ({ ...v, zonaDe: g }))
   })
 }
 
-/**
- * Mides i posicions per a n nodes al voltant del centre. Es reparteixen per longitud
- * d'arc, no per angle: en una el·lipse estreta (mòbil) quedarien amuntegats.
- */
-export function disposicio(ample, alt, n) {
-  const gran = ample > 600
-  const node = gran ? (n > 6 ? 80 : 100) : n > 8 ? 56 : n > 6 ? 66 : 76
-  const caixa = gran ? 116 : 84
-  const cx = ample / 2
-  const cy = (alt - 40) / 2 // 40: el nom, a sota de la foto
-  const rx = Math.max(0, Math.min(cx - caixa / 2 - 2, 390))
-  const ry = Math.max(0, cy - node / 2 - 4)
+const FILES_DALT = ['avis', 'pares']
+const FILES_BAIX = ['fills', 'nets', 'franja']
 
-  const punts = []
-  let llarg = 0
-  for (let i = 0; i <= 720; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 360
-    const p = { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) }
-    if (i) llarg += Math.hypot(p.x - punts[i - 1].x, p.y - punts[i - 1].y)
-    punts.push({ ...p, llarg })
+/**
+ * Mides i posicions segons l'amplada: el centre, un lloc per a cada un del `voltant` (en el
+ * mateix ordre), l'alçada total i on comença la franja (null si no n'hi ha).
+ */
+export function disposicio(ample, voltant) {
+  const gran = ample > 600
+  const node = gran ? 96 : 76
+  const caixa = gran ? 150 : Math.floor(ample / 3) - 4
+  const costat = gran ? 150 : 94
+  const perFila = gran ? Math.min(5, Math.floor(ample / 156)) : 3
+  const altFila = node + 78 // la foto i, a sota, fins a tres línies de nom i la relació
+  const cx = ample / 2
+  const D = gran ? 230 : Math.min(150, ample - 2 * costat - 12)
+  const llocs = new Array(voltant.length)
+  const de = (zona) => voltant.flatMap((v, i) => (v.zona === zona ? [i] : []))
+
+  let y = 4
+  // Una zona en files ben repartides: quatre són 2 + 2, no 3 + 1
+  const files = (quins) => {
+    const n = Math.ceil(quins.length / perFila)
+    for (let f = 0; f < n; f++) {
+      const fila = quins.slice(Math.round((f * quins.length) / n), Math.round(((f + 1) * quins.length) / n))
+      const pas = Math.min(ample / fila.length, caixa * 1.35)
+      fila.forEach((i, k) => (llocs[i] = { x: cx + (k - (fila.length - 1) / 2) * pas, y: y + node / 2, caixa }))
+      y += altFila
+    }
   }
-  return {
-    gran,
-    node,
-    caixa,
-    centre: { x: cx, y: cy - 8, mida: Math.min(ample * 0.44, alt * 0.4, 260) },
-    llocs: Array.from({ length: n }, (_, i) => punts.find((p) => p.llarg >= (llarg * i) / n)),
-  }
+
+  FILES_DALT.forEach((z) => files(de(z)))
+
+  const costats = [de('esquerra'), de('dreta')]
+  const altCostats = Math.max(...costats.map((c) => c.length)) * altFila
+  const altCentre = Math.max(D + 78, altCostats)
+  const centre = { x: cx, y: y + Math.max(D / 2, altCostats / 2) + 4, mida: D }
+  costats.forEach((quins, c) => {
+    const x = gran ? cx + (c ? 1 : -1) * Math.min(cx - costat / 2, D / 2 + 150) : c ? ample - costat / 2 : costat / 2
+    quins.forEach((i, k) => (llocs[i] = { x, y: centre.y + (k - (quins.length - 1) / 2) * altFila, caixa: costat }))
+  })
+  y += altCentre + 14
+
+  let franja = null
+  FILES_BAIX.forEach((z) => {
+    const quins = de(z)
+    if (z === 'franja' && quins.length) {
+      franja = y
+      y += 14
+    }
+    files(quins)
+  })
+  return { node, centre, llocs, alt: y, franja }
 }
