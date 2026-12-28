@@ -1,8 +1,8 @@
 // Càlculs de la vista graf, sense React: qui surt al voltant del centre i on es posa.
-import { ROLS, esPersona, llegeixVincle, rolDe } from './relacions'
+import { ROLS, esPersona, llegeixVincle, paraulaRol, rolDe } from './relacions'
 import { TIPUS } from './text'
 
-const esRol = (grup) => ROLS.some((r) => r.id === grup)
+export const esRol = (grup) => ROLS.some((r) => r.id === grup)
 
 /** Amb més connexions que aquestes, s'agrupen: poques coses alhora. */
 export const MAX_SENSE_GRUPS = 6
@@ -24,10 +24,22 @@ export function llegeixPas(pas) {
   return { id, grup, pag: Number(pag) }
 }
 
-/** "Fills", "Netes" (si totes són ella), "Llocs"… `tots`: tots els connectats del centre. */
-function nomGrup(grup, tots) {
+/** Ordena per grups: [{ grup, membres }], sense els buits. */
+export const perGrups = (tots) =>
+  GRUPS.map((grup) => ({ grup, membres: tots.filter((v) => v.grup === grup) })).filter((g) => g.membres.length)
+
+/**
+ * "Fills", "Netes" (si totes són ella), "Llocs"… o en singular si només n'hi ha un.
+ * `tots`: tots els connectats del centre, { grup, element }.
+ */
+export function nomGrup(grup, tots) {
   const rol = ROLS.find((r) => r.id === grup)
-  if (rol) return rol.grup[tots.every((v) => v.grup !== grup || v.element.atributs.genere === 'ella') ? 1 : 0]
+  const membres = tots.filter((v) => v.grup === grup)
+  if (membres.length === 1 && grup !== 'persona') {
+    const u = rol ? paraulaRol(rol, membres[0].element.atributs.genere) : TIPUS.find((t) => t.id === grup)?.u ?? ''
+    return u.charAt(0).toUpperCase() + u.slice(1)
+  }
+  if (rol) return rol.grup[membres.every((v) => v.element.atributs.genere === 'ella') ? 1 : 0]
   if (grup === 'persona' && tots.some((v) => ROLS.some((r) => r.id === v.grup))) return 'Altres persones'
   return TIPUS.find((t) => t.id === grup)?.pl ?? ''
 }
@@ -98,8 +110,7 @@ export function anell(pas, elements, vincles) {
   }
 
   if (tots.length <= MAX_SENSE_GRUPS) return tots
-  return GRUPS.flatMap((g) => {
-    const membres = tots.filter((v) => v.grup === g)
+  return perGrups(tots).flatMap(({ grup: g, membres }) => {
     // Qui és sol al seu grup (la parella, un amic) surt directament, amb la seva foto
     return membres.length > 1 ? [{ pas: `${id}#${g}`, nom: nomGrup(g, tots), membres: membres.map((v) => v.element) }] : membres
   })

@@ -27,6 +27,7 @@ export default function Fitxa({ jo, id, enObrir }) {
   const [triades, setTriades] = useState(null) // ids de les fotos triades, o null si no se'n trien
   const [triantLloc, setTriantLloc] = useState(false)
   const [notes, setNotes] = useState([])
+  const [notesObertes, setNotesObertes] = useState(false)
   const [pendents, setPendents] = useState([])
   const [anotant, setAnotant] = useState(false)
   const [nouPendent, setNouPendent] = useState(null) // text o null
@@ -51,6 +52,7 @@ export default function Fitxa({ jo, id, enObrir }) {
     setTriades(null)
     setTriantLloc(false)
     setAnotant(false)
+    setNotesObertes(false)
     carrega()
   }, [carrega])
 
@@ -232,6 +234,7 @@ export default function Fitxa({ jo, id, enObrir }) {
           connectats={fitxa.connectats}
           enDesar={() => {
             setAnotant(false)
+            setNotesObertes(true) // que es vegi que la nota hi és
             carrega()
           }}
           enCancelar={() => setAnotant(false)}
@@ -406,31 +409,38 @@ export default function Fitxa({ jo, id, enObrir }) {
 
       {/* Notes */}
       <section>
-        <h2>Notes</h2>
         {notes.length === 0 ? (
-          <p className="ajuda">Encara cap.</p>
+          <>
+            <h2>Notes</h2>
+            <p className="ajuda">Encara cap.</p>
+          </>
         ) : (
-          <ul className="notes">
-            {notes.map((n) => (
-              <li key={n.id} className={n.ho_diu_ella ? 'ho-diu-ella' : ''}>
-                <p>{n.text}</p>
-                <div className="peu-nota">
-                  <span className="ajuda">
-                    {n.ho_diu_ella && <strong>Ho diu ella · </strong>}
-                    {qui(jo, n.autor)} · {dia(n.moment)}
-                  </span>
-                  {n.altres.map((d) => (
-                    <button key={d.id} className="xip petit" onClick={() => enObrir(d.id)}>
-                      {d.nom}
+          <details className="acordio" open={notesObertes} onToggle={(e) => setNotesObertes(e.currentTarget.open)}>
+            <summary>
+              <h2>Notes ({notes.length})</h2>
+            </summary>
+            <ul className="notes">
+              {notes.map((n) => (
+                <li key={n.id} className={n.ho_diu_ella ? 'ho-diu-ella' : ''}>
+                  <p>{n.text}</p>
+                  <div className="peu-nota">
+                    <span className="ajuda">
+                      {n.ho_diu_ella && <strong>Ho diu ella · </strong>}
+                      {qui(jo, n.autor)} · {dia(n.moment)}
+                    </span>
+                    {n.altres.map((d) => (
+                      <button key={d.id} className="xip petit" onClick={() => enObrir(d.id)}>
+                        {d.nom}
+                      </button>
+                    ))}
+                    <button className="discret petit" onClick={() => amagaLaNota(n)}>
+                      Amaga
                     </button>
-                  ))}
-                  <button className="discret petit" onClick={() => amagaLaNota(n)}>
-                    Amaga
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
       </section>
 

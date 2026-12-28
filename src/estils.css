@@ -153,6 +153,13 @@ button.anota-boto { width: 100%; min-height: 56px; font-size: 1.15rem; margin: 0
 .enllac { display: flex; gap: 0.4em; align-items: center; }
 .enllac input { flex: 1; }
 .connexio { flex-wrap: wrap; background: #fff; border: 1px solid var(--vora); border-radius: 12px; padding: 0.5em 0.8em; }
+.grup { margin-bottom: 0.7em; }
+.grup h3 { margin: 0 0 0.3em; font-size: 0.9rem; font-weight: 500; color: var(--suau); }
+.grup .connexio { margin-top: 0.5em; border-color: var(--accent); }
+button.xip.editable { border-style: dashed; }
+button.xip.obert { background: var(--accent); border-style: solid; color: #fff; }
+button.xip.obert small { color: inherit; }
+.connexio .treu { margin-left: auto; color: #a3261b; }
 .connexio strong { flex: 1 1 100%; }
 .connexio .ajuda { flex: 1; }
 .connexio select { flex: 1; width: auto; }
@@ -164,6 +171,11 @@ button.anota-boto { width: 100%; min-height: 56px; font-size: 1.15rem; margin: 0
 .xip.estatic { display: inline-flex; align-items: center; min-height: 44px; padding: 0.3em 1em; border: 1px solid var(--accent); border-radius: 22px; white-space: nowrap; }
 .xip.estatic small { color: var(--suau); margin-left: 0.3em; }
 
+.acordio summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; list-style: none; }
+.acordio summary::-webkit-details-marker { display: none; }
+.acordio summary::after { content: '▾'; color: var(--accent); font-size: 1.3rem; }
+.acordio[open] summary::after { transform: rotate(180deg); }
+.acordio summary h2 { margin: 0; }
 .notes, .pendents { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5em; }
 .notes li { background: #fff; border: 1px solid var(--vora); border-left: 4px solid var(--vora); border-radius: 10px; padding: 0.6em 0.8em; }
 .notes li.ho-diu-ella { border-left-color: var(--accent); }
