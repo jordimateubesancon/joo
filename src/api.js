@@ -1,7 +1,9 @@
 // Totes les lectures i escriptures a Supabase, en un sol lloc.
 import exifr from 'exifr/dist/lite.esm.mjs'
 import { supabase } from './supabase'
-import { tipusVincle } from './text'
+import { deduitsDe, faltaProgenitor } from './familia'
+import { ROLS, esPersona, vincleDeRol } from './relacions'
+import { VINCLE_SENSE_PARAULA, tipusVincle } from './text'
 
 const BUCKET = 'mitjans'
 
@@ -164,6 +166,67 @@ export async function carregaVincles(joId) {
   )
 }
 
+/** Els vincles de família del joO: els que s'han dit, no els que se'n dedueixen. */
+async function carregaFamilia(joId) {
+  return comprova(
+    await supabase
+      .from('vincles')
+      .select('origen, desti, tipus')
+      .eq('jo', joId)
+      .in('tipus', [...new Set(ROLS.map((r) => r.tipus))])
+      .eq('amagat', false),
+  )
+}
+
+const persones = async (ids) =>
+  ids.length
+    ? comprova(await supabase.from('nodes').select('id, nom, tipus, atributs').in('id', ids).eq('amagat', false))
+    : []
+
+/**
+ * Afegeix als connectats d'una persona els germans, avis i néts que es dedueixen (deduit:
+ * true). Si ja hi estava connectada sense dir què és, s'hi apunta com a rolDeduit.
+ */
+async function ambDeduits(node, connectats) {
+  if (!esPersona(node.tipus)) return connectats
+  const rols = deduitsDe(node.id, await carregaFamilia(node.jo))
+  const marcats = connectats.map((c) => (rols.has(c.id) ? { ...c, rolDeduit: rols.get(c.id) } : c))
+  const nous = await persones([...rols.keys()].filter((id) => !connectats.some((c) => c.id === id)))
+  return [
+    ...marcats,
+    ...nous.map((p) => {
+      const { tipus, origen } = vincleDeRol(ROLS.find((r) => r.id === rols.get(p.id)), node.id, p.id)
+      const sentit = origen === node.id ? 'surt' : 'entra'
+      return { ...p, tipusElement: p.tipus, vincle: `deduit:${p.id}`, tipus, sentit, deduit: true }
+    }),
+  ]
+}
+
+/** Els fills a qui potser falta un progenitor, un cop connectats `a` i `b`: [{ pare, fills }]. */
+export async function preguntesFamilia(joId, a, b) {
+  const preguntes = faltaProgenitor(a, b, await carregaFamilia(joId))
+  const perId = new Map((await persones(preguntes.flatMap((p) => [p.pare, ...p.fills]))).map((p) => [p.id, p]))
+  return preguntes
+    .map((p) => ({ pare: perId.get(p.pare), fills: p.fills.map((f) => perId.get(f)).filter(Boolean) }))
+    .filter((p) => p.pare && p.fills.length)
+}
+
+/** Diu que `pare` és el pare o la mare de `fill`. Si ja estaven connectats sense dir què són, s'aprofita. */
+export async function posaPare(joId, pare, fill) {
+  const [vincle] = comprova(
+    await supabase
+      .from('vincles')
+      .select('id')
+      .eq('jo', joId)
+      .eq('tipus', VINCLE_SENSE_PARAULA)
+      .eq('amagat', false)
+      .in('origen', [pare, fill])
+      .in('desti', [pare, fill]),
+  )
+  if (vincle) await canviaVincle(vincle.id, { origen: pare, desti: fill, tipus: 'rel:pares' })
+  else await connecta(joId, pare, fill, 'rel:pares')
+}
+
 /** Crea un element (nom + tipus) i en retorna l'id. */
 export async function creaElement(joId, { nom, tipus, atributs = {} }) {
   return comprova(
@@ -208,14 +271,14 @@ export async function carregaFitxa(id) {
 
   const on = visibles(sortints).find((v) => v.tipus === 'on') ?? null
 
-  const connectats = [
+  const dits = [
     ...visibles(sortints).filter((v) => !NO_CONNECTATS.includes(v.tipus)).map((v) => ({ ...v, sentit: 'surt' })),
     ...visibles(entrants)
       .filter((v) => v.tipus !== 'mostra' && v.altre.tipus !== 'mitja')
       .map((v) => ({ ...v, sentit: 'entra' })),
   ]
     .map((v) => ({ ...v.altre, tipusElement: v.altre.tipus, vincle: v.id, tipus: v.tipus, sentit: v.sentit }))
-    .sort((a, b) => (a.nom ?? '').localeCompare(b.nom ?? '', 'ca'))
+  const connectats = (await ambDeduits(node, dits)).sort((a, b) => (a.nom ?? '').localeCompare(b.nom ?? '', 'ca'))
 
   return { ...node, fotos, on: on && { vincle: on.id, ...on.altre }, connectats }
 }

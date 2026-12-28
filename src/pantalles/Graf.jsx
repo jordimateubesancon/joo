@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { carregaElements, carregaVincles, urls } from '../api'
+import { dedueix } from '../familia'
 import { anell, avanca, disposicio, llegeixPas, netejaCami, nomPas } from '../graf'
 import { TIPUS, nomTipus, ordena } from '../text'
 
@@ -63,7 +64,7 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
         const elements = tots
           .filter((e) => e.tipus === 'protagonista' || !e.atributs.no_graf)
           .sort((a, b) => posTipus(a) - posTipus(b) || ordena(a, b))
-        setDades({ elements, vincles })
+        setDades({ elements, vincles: [...vincles, ...dedueix(vincles)] })
       })
       .catch(setError)
   }, [jo.id])

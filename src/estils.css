@@ -163,6 +163,7 @@ button.xip.obert small { color: inherit; }
 .connexio .treu { margin-left: auto; color: #a3261b; }
 .connexio strong { flex: 1 1 100%; }
 .connexio .ajuda { flex: 1; }
+.connexio p.ajuda { flex: 1 1 100%; margin: 0; }
 .connexio select { flex: 1; width: auto; }
 .connexio select + input { flex: 1 1 100%; order: 1; }
 .connexio .sencer { flex: 1 1 100%; order: 2; }
