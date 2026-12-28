@@ -124,8 +124,9 @@ label.boto { display: inline-flex; align-items: center; margin: 0; }
 button.xip { min-height: 44px; border-radius: 22px; padding: 0.3em 1em; border-color: var(--accent); }
 button.xip small { color: var(--suau); }
 
-.dades { border-top: 1px solid var(--vora); padding-top: 0.5em; margin-top: 1.5em; }
-.dades .desa { position: sticky; bottom: 0; background: var(--fons); padding: 0.6em 0; }
+.dades { background: #fff; border: 1px solid var(--accent); border-radius: 12px; padding: 0.2em 1em 0.6em; margin: 0.4em 0 1em; }
+.fitxa .quan { margin: 0 0 0.5em; }
+.dades .desa { position: sticky; bottom: 0; background: #fff; padding: 0.6em 0; }
 
 .tria { background: #fff; border: 1px solid var(--vora); border-radius: 12px; padding: 0.8em; }
 .tria .opcions { list-style: none; padding: 0; margin: 0.5em 0; display: grid; gap: 0.3em; }
