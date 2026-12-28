@@ -211,6 +211,18 @@ export async function preguntesFamilia(joId, a, b) {
     .filter((p) => p.pare && p.fills.length)
 }
 
+/**
+ * Elimina un element: deixa de sortir a tot arreu, amb les seves connexions i pendents. A la
+ * base de dades s'amaga, no s'esborra. Les fotos se'n desenganxen i es queden a "Fotos"; les
+ * notes que també són d'un altre element es continuen veient allà. L'element, al final: si
+ * alguna cosa falla abans, encara hi és i es pot tornar a provar.
+ */
+export async function eliminaElement(id) {
+  comprova(await supabase.from('vincles').update({ amagat: true }).or(`origen.eq.${id},desti.eq.${id}`))
+  comprova(await supabase.from('pendents').update({ amagat: true }).eq('node', id))
+  comprova(await supabase.from('nodes').update({ amagat: true }).eq('id', id))
+}
+
 /** Diu que `pare` és el pare o la mare de `fill`. Si ja estaven connectats sense dir què són, s'aprofita. */
 export async function posaPare(joId, pare, fill) {
   const [vincle] = comprova(

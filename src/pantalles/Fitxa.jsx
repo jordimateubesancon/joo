@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   afegeixFotos, amagaNota, carregaEtapes, carregaFitxa, carregaNotes, carregaPendents, creaPendent, desaElement,
-  eliminaFotos, fesPrincipal, fotosCompartides, intercanviaOrdre, marcaFet, posaLloc, treuFotos,
+  eliminaElement, eliminaFotos, fesPrincipal, fotosCompartides, intercanviaOrdre, marcaFet, posaLloc, treuFotos,
 } from '../api'
 import { esPersona } from '../relacions'
 import { TIPUS, anysFotos, dia, nFotos, nomTipus, qui } from '../text'
@@ -17,7 +17,7 @@ const CAMPS = [
 ]
 const AMB_LLOC = ['fet', 'persona', 'protagonista']
 
-export default function Fitxa({ jo, id, enObrir }) {
+export default function Fitxa({ jo, id, enObrir, enEliminar }) {
   const [fitxa, setFitxa] = useState(null)
   const [form, setForm] = useState(null) // { nom, com_lanomena, quan, text }
   const [editant, setEditant] = useState(false) // les dades (nom, tipus, quan…)
@@ -87,6 +87,27 @@ export default function Fitxa({ jo, id, enObrir }) {
       setError(err)
     }
     setDesant(false)
+  }
+
+  async function elimina() {
+    const n = fitxa.connectats.filter((c) => !c.deduit).length + (fitxa.on ? 1 : 0)
+    const seves = notes.filter((x) => !x.altres.length).length
+    const avis = [
+      `Vols eliminar «${fitxa.nom || 'sense nom'}»?`,
+      n > 0 && `Té ${n === 1 ? '1 connexió, que es perdrà' : `${n} connexions, que es perdran`}. Els altres elements es queden.`,
+      seves > 0 && (seves === 1 ? 'També deixarà de sortir 1 nota.' : `També deixaran de sortir ${seves} notes.`),
+      fitxa.fotos.length > 0 && `${nFotos(fitxa.fotos.length)} ${fitxa.fotos.length === 1 ? 'es queda' : 'es queden'} a «Fotos».`,
+      'No es pot desfer des de l\'app.',
+    ]
+    if (!confirm(avis.filter(Boolean).join('\n\n'))) return
+    setDesant(true)
+    try {
+      await eliminaElement(id)
+      enEliminar()
+    } catch (err) {
+      setError(err)
+      setDesant(false)
+    }
   }
 
   async function puja(e) {
@@ -283,6 +304,11 @@ export default function Fitxa({ jo, id, enObrir }) {
             >
               Cancel·la
             </button>
+            {fitxa.tipus !== 'protagonista' && (
+              <button type="button" className="discret treu" onClick={elimina} disabled={desant}>
+                Elimina
+              </button>
+            )}
           </div>
         </form>
       ) : (

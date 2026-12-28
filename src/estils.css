@@ -160,7 +160,7 @@ button.anota-boto { width: 100%; min-height: 56px; font-size: 1.15rem; margin: 0
 button.xip.editable { border-style: dashed; }
 button.xip.obert { background: var(--accent); border-style: solid; color: #fff; }
 button.xip.obert small { color: inherit; }
-.connexio .treu { margin-left: auto; color: #a3261b; }
+.connexio .treu, .dades .treu { margin-left: auto; color: #a3261b; }
 .connexio strong { flex: 1 1 100%; }
 .connexio .ajuda { flex: 1; }
 .connexio p.ajuda { flex: 1 1 100%; margin: 0; }
