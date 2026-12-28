@@ -50,6 +50,14 @@ export default function App() {
         ? { nom: 'fitxa', id, enrere: [...v.enrere, v.id], origen: v.origen }
         : { nom: 'fitxa', id, enrere: [], origen: v.nom },
     )
+  /** Un cop eliminat un element, es torna a la pantalla d'abans, sense passar mai més per ell. */
+  const eliminat = (id) =>
+    setVista((v) => {
+      const cami = (v.enrere ?? []).filter((x) => x !== id)
+      return cami.length
+        ? { ...v, id: cami.at(-1), enrere: cami.slice(0, -1) }
+        : { nom: ['pendents', 'fotos', 'graf'].includes(v.origen) ? v.origen : 'inici' }
+    })
   const enrere = () =>
     setVista((v) =>
       v.enrere?.length
@@ -103,7 +111,7 @@ export default function App() {
                 </button>
               )}
             </div>
-            <Fitxa key={vista.id} jo={jo} id={vista.id} enObrir={obre} />
+            <Fitxa key={vista.id} jo={jo} id={vista.id} enObrir={obre} enEliminar={() => eliminat(vista.id)} />
           </>
         ) : (
           <Inici
