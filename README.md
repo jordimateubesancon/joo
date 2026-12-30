@@ -7,10 +7,10 @@ La protagonista mai la fa servir sola: és una excusa per passar una estona junt
 
 - Inici: cercador (sense accents), filtres per tipus i llista d'elements (persones, etapes, llocs, fets, sabers).
 - Graf (amb el nom que hi posa ella; cada relació sempre al mateix lloc: pares a dalt, fills a baix, germans a l'esquerra, parella a la dreta, la resta en una franja): la protagonista al centre i els seus connectats al voltant; tocar-ne un el porta al centre. Si n'hi ha molts, van per grups: les persones, per la relació (fills, néts, amics…). Una casella a la fitxa treu un element del graf.
-- Fitxa: dades (nom, tipus, com l'anomena ella, quan, la recepta…) amb «Edita» al costat del nom (i eliminar l'element), fotos a pantalla completa (triar la principal, treure'n o eliminar-ne), on, connectats, notes i pendents.
+- Fitxa: dades (nom, tipus, com l'anomena ella, quan, la recepta…) amb «Edita» al costat del nom (i eliminar l'element), fotos a pantalla completa (triar la principal o treure'n: es queden a Fotos), on, connectats, notes i pendents.
 - Connectats: connectar elements sense escriure cap nota, canviar la paraula del vincle o treure'l. Entre persones es tria la relació (mare, fill, iaia, parella…) i des de l'altre costat es llegeix la inversa. Els germans, els avis i els néts es dedueixen dels pares.
 - Anota: una nota (i si ho ha dit ella), enllaçar o crear elements al moment, deixar un pendent.
-- Fotos: pujar-ne moltes i dir després de què són. La data i el GPS es llegeixen de la foto i només es proposen.
+- Fotos: pujar-ne moltes i dir després de què són. La data i el GPS es llegeixen de la foto i només es proposen. Una foto pujada per error es pot eliminar; si ha sortit mai en un element, només es pot amagar.
 - Pendents: el que queda per fer, amb el seu element.
 
 Stack: React (Vite) + Supabase (Postgres, autenticació, fitxers privats). Llicència: AGPL-3.0.
@@ -21,7 +21,7 @@ Stack: React (Vite) + Supabase (Postgres, autenticació, fitxers privats). Llic�
 
 ### 1. Supabase
 1. Crea un projecte a [supabase.com](https://supabase.com) (pla gratuït, regió a la UE).
-2. **SQL Editor** → enganxa i executa, per ordre, els fitxers de `supabase/migrations/` (`0001_…` a `0005_…`).
+2. **SQL Editor** → enganxa i executa, per ordre, els fitxers de `supabase/migrations/` (`0001_…` a `0006_…`).
 3. **Authentication → Sign In / Providers**: desactiva *Allow new users to sign up*. Només entra qui dones d'alta tu.
 4. **Authentication → Users → Add user → Create new user**: un usuari per persona (correu + contrasenya, *Auto Confirm User* marcat).
 5. **SQL Editor** → edita i executa `supabase/seed.sql` (nom de la protagonista i correus dels membres).
@@ -37,7 +37,16 @@ npm install
 npm run dev
 ```
 
-### 3. Publicar (GitHub Pages)
+### 3. Tests
+```bash
+npm test                 # sense res engegat
+npx supabase start       # Supabase local (cal Docker; el primer cop baixa les imatges)
+npm run test:bd          # base de dades, permisos i fitxers, contra Supabase local
+npx supabase stop
+```
+Si canvien les migracions, `npx supabase db reset` refà la base local. No facis mai `supabase link` ni `--remote`: esborraria dades reals.
+
+### 4. Publicar (GitHub Pages)
 1. **Settings → Pages → Source**: *GitHub Actions*.
 2. **Settings → Secrets and variables → Actions → Variables**: `SUPABASE_URL` i `SUPABASE_KEY` (la clau pública; mai la secreta).
 3. Cada push a `main` publica a `https://<usuari>.github.io/<repo>/`.
@@ -52,12 +61,15 @@ supabase/migrations/0002_eliminar_fotos.sql  eliminar fotos pujades per error (n
 supabase/migrations/0003_prototip2.sql   prototip 2: notes, pendents i metadades de foto
 supabase/migrations/0004_noms_membres.sql  nom de cada membre (qui ha escrit cada nota)
 supabase/migrations/0005_animals.sql       tipus d'element nou: animal
+supabase/migrations/0006_fotos_que_han_sortit.sql  una foto que ha sortit mai en un element no es pot eliminar
+supabase/config.jsonc                    Supabase local, per als tests
 supabase/seed.sql                        alta a mà d'un "jo" i els seus membres
 src/api.js                               totes les crides a Supabase
+src/fotos.js                             quines fotos es poden eliminar
 src/familia.js                           el que es dedueix de pares i parelles (germans, avis, néts), sense desar-ho
 src/relacions.js                         relacions entre persones i com es llegeix un vincle des de cada costat
 src/graf.js                              càlculs de la vista graf (qui surt al voltant i on)
 src/pantalles/                           Entrar · Inici · Graf · Fitxa · Connectats · Anota · Fotos · Pendents · Visor · TriaElement
 ```
 
-Principis: l'opció més simple (el que és complex porta la justificació al costat) i els records no s'esborren (com a màxim, s'amaguen). Només es pot eliminar una foto pujada per error que no surti a cap element.
+Principis: l'opció més simple (el que és complex porta la justificació al costat) i els records no s'esborren (com a màxim, s'amaguen). Només es pot eliminar una foto pujada per error que no hagi sortit mai a cap element.

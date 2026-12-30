@@ -9,7 +9,7 @@ import Visor from './Visor'
 
 const MAX_NOTES = 3
 
-/** "la Nicole" → "La Nicole": el nom encapçala la pantalla. */
+/** "la Carme" → "La Carme": el nom encapçala la pantalla. */
 const majuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1)
 
 /**

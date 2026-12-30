@@ -2,6 +2,7 @@
 import exifr from 'exifr/dist/lite.esm.mjs'
 import { supabase } from './supabase'
 import { deduitsDe, faltaProgenitor } from './familia'
+import { haSortit } from './fotos'
 import { ROLS, esPersona, vincleDeRol } from './relacions'
 import { VINCLE_SENSE_PARAULA, tipusVincle } from './text'
 
@@ -338,14 +339,6 @@ export async function treuFotos(nodeId, fotoIds) {
   )
 }
 
-/** De les fotos donades, les que també surten a algun altre element (aquestes no es poden eliminar). */
-export async function fotosCompartides(nodeId, fotoIds) {
-  const files = comprova(
-    await supabase.from('vincles').select('origen').in('origen', fotoIds).neq('desti', nodeId).eq('amagat', false),
-  )
-  return [...new Set(files.map((v) => v.origen))]
-}
-
 /** Connecta dos elements, sense cap nota. Retorna l'id del vincle. */
 export async function connecta(joId, origen, desti, paraula = '') {
   return comprova(
@@ -459,7 +452,7 @@ export async function marcaFet(id) {
 
 /**
  * Totes les fotos visibles del joO, les més noves primer, amb la miniatura, la data
- * i els elements on surten.
+ * i els elements on surten. `haSortit`: si ha sortit mai en algun, encara que se n'hagi tret.
  */
 export async function carregaFotos(joId) {
   const files = comprova(
@@ -482,6 +475,7 @@ export async function carregaFotos(joId) {
       elements: n.vincles
         .filter((v) => v.tipus === 'mostra' && !v.amagat && v.element && !v.element.amagat)
         .map((v) => v.element),
+      haSortit: haSortit(n.vincles),
     }))
   const [mins, grans] = await Promise.all([urls(fotos.map((f) => f.miniatura)), urls(fotos.map((f) => f.ruta))])
   return fotos.map((f, i) => ({ ...f, urlMin: mins[i], url: grans[i] }))
@@ -516,8 +510,8 @@ export async function afegeixAElement(joId, fotoIds, nodeId) {
 }
 
 /**
- * Elimina fotos pujades per error. Només funciona amb fotos que no surten a cap element
- * (ho comprova la base de dades, 0002). Primer les files, després els fitxers del bucket.
+ * Elimina fotos pujades per error. Només funciona amb fotos que no han sortit mai a cap element
+ * (ho comprova la base de dades, 0006). Primer les files, després els fitxers del bucket.
  */
 export async function eliminaFotos(ids) {
   const rutes = comprova(await supabase.rpc('elimina_fotos', { ids }))

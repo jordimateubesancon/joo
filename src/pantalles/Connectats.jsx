@@ -9,7 +9,7 @@ import TriaElement from './TriaElement'
 /** El lloc d'un altre element ('on'): es veu des d'aquí, però la paraula no es pot canviar. */
 const esLloc = (c) => c.tipus === 'on'
 
-/** "La Mariona i la Rut també són filles de la Teresa?" */
+/** "La Laia i la Clara també són filles de la Berta?" */
 function textPregunta({ pare, fills }) {
   const noms = llista(fills.map((f) => f.nom))
   return `${noms} també ${fills.length > 1 ? 'són' : 'és'} ${paraulaFills(fills)} ${deNom(nomDePila(pare.nom, fills), pare.atributs.genere)}?`
@@ -39,7 +39,7 @@ export default function Connectats({ jo, element, connectats, enObrir, enCanviar
   const [mode, setMode] = useState(null) // null | 'tria' | 'edita'
   const [obert, setObert] = useState(null) // vincle que s'està editant
   const [canvi, setCanvi] = useState(null) // el que s'hi ha posat: { rol, text }
-  const [preguntes, setPreguntes] = useState([]) // [{ pare, fills }]: "També és filla de la Teresa?"
+  const [preguntes, setPreguntes] = useState([]) // [{ pare, fills }]: "També és filla de la Berta?"
   const [desant, setDesant] = useState(false)
   const [error, setError] = useState(null)
 

@@ -99,7 +99,7 @@ function veins(id, elements, vincles) {
 
 /**
  * Reparteix els néts de `id` pel fill de qui vénen: [{ fill, membres, dequi, nom }]. `dequi`
- * és "del Joan i la Teresa" (l'altre progenitor, només si és el mateix per a tots). Els que
+ * és "del Pau i la Berta" (l'altre progenitor, només si és el mateix per a tots). Els que
  * no se sap de qui són fills queden junts amb fill null.
  */
 function families(id, nets, elements, vincles) {
@@ -122,7 +122,7 @@ function families(id, nets, elements, vincles) {
         // Com l'anomena ella, sense l'article ("la iaia" → "de la iaia"); si no, el nom de pila
         const seu = atributs.com_lanomena?.trim().replace(/^(la |el |en |na |l['’])/i, '') || nomDePila(nom, germans)
         const de = deNom(seu, atributs.genere)
-        // "del Joan i la Teresa": el "de" només es diu un cop
+        // "del Pau i la Berta": el "de" només es diu un cop
         return i ? de.replace(/^del /, 'el ').replace(/^(de |d')/, '') : de
       }),
     )

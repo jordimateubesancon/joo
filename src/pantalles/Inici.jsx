@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { carregaElements, carregaPendents, creaElement } from '../api'
 import { TIPUS, nFotos, nomTipus, normalitza, ordena } from '../text'
 
-// Compara sense espais: "cal enric" troba "Ca l'Enric".
+// Compara sense espais: "cal arnau" troba "Ca l'Arnau".
 const compacte = (t) => normalitza(t).replace(/ /g, '')
 
 /** Filtre "Persones" inclou la protagonista. */
