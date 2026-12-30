@@ -56,7 +56,7 @@ dels tests. El que només es fa quan en Jordi ho demana és aplicar-les al proje
 | Requisit | Test | On |
 |---|---|---|
 | FR-001, FR-002, FR-004, FR-005 | Treure, comprovar «Fotos» i els altres elements, i tornar a afegir | `tests/bd/` |
-| FR-003 | La fitxa no fa servir cap funció d'eliminar fotos | `tests/fotos.test.js` |
+| FR-003 | La fitxa no fa servir cap funció d'eliminar fotos | `tests/fitxa.test.js` |
 | FR-006 | `esPotEliminar`: mai sortida, treta, tria barrejada, tria buida | `tests/fotos.test.js` |
 | FR-007 | La funció rebutja la petició sencera; el bucket no deixa esborrar un fitxer en ús | `tests/bd/` |
 | FR-008 | El text de confirmació avisa, i sense acceptar no s'elimina res | `tests/fotos.test.js` |
@@ -89,12 +89,14 @@ src/
     ├── Fitxa.jsx            # fora «Elimina» de les fotos i eliminaTriades
     └── Fotos.jsx            # «Elimina» o «Amaga» segons esPotEliminar
 supabase/
-├── config.toml              # NOU: configuració local, sense secrets
+├── config.jsonc              # NOU: configuració local, sense secrets
 └── migrations/
     └── 0006_fotos_que_han_sortit.sql   # NOU
 tests/
 ├── fotos.test.js            # NOU
+├── fitxa.test.js            # NOU
 └── bd/                      # NOU: contra Supabase local
+vitest.bd.config.js          # NOU: tests/bd, sense llegir .env
 package.json                 # CLI de Supabase i ordre test:bd
 README.md                    # regla nova, migració 0006 i com passar els tests
 ```

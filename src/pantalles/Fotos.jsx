@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { afegeixAElement, amaga, carregaFotos, eliminaFotos, pujaFotos } from '../api'
+import { eliminaAmbConfirmacio, esPotEliminar } from '../fotos'
 import { diaFoto } from '../text'
 import TriaElement from './TriaElement'
 import Visor from './Visor'
 
 /**
  * Pujar moltes fotos de cop i, després, dir de què són (com en un àlbum: no cal fer-ho en pujar-les).
- * Tocar fotos les tria; amb les triades: "Són de…", eliminar (si no surten enlloc) o amagar.
+ * Tocar fotos les tria; amb les triades: "Són de…", eliminar (si no han sortit mai enlloc) o amagar.
  */
 export default function Fotos({ jo, enObrir }) {
   const [fotos, setFotos] = useState(null)
@@ -50,10 +51,8 @@ export default function Fotos({ jo, enObrir }) {
   }
 
   async function elimina() {
-    const n = triades.length
-    if (!confirm(`${n === 1 ? 'Vols eliminar aquesta foto' : `Vols eliminar aquestes ${n} fotos`}? No es podran recuperar.`)) return
     try {
-      await eliminaFotos(triades)
+      if (!(await eliminaAmbConfirmacio(triades, (pregunta) => confirm(pregunta), eliminaFotos))) return
       setTriades([])
     } catch (err) {
       setError(err)
@@ -77,8 +76,6 @@ export default function Fotos({ jo, enObrir }) {
 
   const visibles = filtre === 'sense' ? fotos.filter((f) => f.elements.length === 0) : fotos
   const nSense = fotos.filter((f) => f.elements.length === 0).length
-  // Només es pot eliminar el que no surt a cap element (fotos pujades per error)
-  const esPotEliminar = triades.length > 0 && triades.every((id) => fotos.find((f) => f.id === id)?.elements.length === 0)
 
   return (
     <div className="fotos">
@@ -125,7 +122,7 @@ export default function Fotos({ jo, enObrir }) {
               <button className="principal" onClick={() => setTriantElement(true)}>
                 Són de… ({triades.length})
               </button>
-              {esPotEliminar ? (
+              {esPotEliminar(fotos, triades) ? (
                 <button className="perill" onClick={elimina}>
                   Elimina
                 </button>

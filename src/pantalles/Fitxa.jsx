@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   afegeixFotos, amagaNota, carregaEtapes, carregaFitxa, carregaNotes, carregaPendents, creaPendent, desaElement,
-  eliminaElement, eliminaFotos, fesPrincipal, fotosCompartides, intercanviaOrdre, marcaFet, posaLloc, treuFotos,
+  eliminaElement, fesPrincipal, intercanviaOrdre, marcaFet, posaLloc, treuFotos,
 } from '../api'
 import { esPersona, rolDe } from '../relacions'
 import { TIPUS, anysFotos, dia, nFotos, qui } from '../text'
@@ -151,26 +151,6 @@ export default function Fitxa({ jo, id, enObrir, enTancar, enEliminar }) {
   }
 
   const tria = (foto) => setTriades((t) => (t.includes(foto) ? t.filter((x) => x !== foto) : [...t, foto]))
-
-  /** Les que també surten a un altre element no s'eliminen: només es treuen d'aquí. */
-  async function eliminaTriades() {
-    try {
-      const compartides = await fotosCompartides(id, triades)
-      const soles = triades.filter((t) => !compartides.includes(t))
-      const n = compartides.length
-      const avis = [
-        soles.length > 0 && `Vols eliminar ${nFotos(soles.length)}? No es podran recuperar.`,
-        n > 0 && `${nFotos(n)} també ${n === 1 ? 'surt' : 'surten'} en un altre element: només es ${n === 1 ? 'traurà' : 'trauran'} d'aquí.`,
-      ]
-      if (!confirm(avis.filter(Boolean).join('\n\n'))) return
-      await ambTriades(async () => {
-        await treuFotos(id, triades)
-        if (soles.length) await eliminaFotos(soles)
-      })
-    } catch (err) {
-      setError(err)
-    }
-  }
 
   async function canviaLloc(lloc) {
     setTriantLloc(false)
@@ -351,9 +331,6 @@ export default function Fitxa({ jo, id, enObrir, enTancar, enEliminar }) {
               </button>
               <button onClick={() => ambTriades(() => treuFotos(id, triades))} disabled={desant || !triades.length}>
                 Treu d'aquí
-              </button>
-              <button className="perill" onClick={eliminaTriades} disabled={desant || !triades.length}>
-                Elimina
               </button>
               <button className="discret" onClick={() => setTriades(null)}>
                 Fet

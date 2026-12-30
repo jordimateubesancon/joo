@@ -48,7 +48,7 @@ Font: <https://supabase.com/docs/guides/local-development/cli-workflows>
 ## 6. Dades de prova
 
 - **Decision**: cada test crea el seu joO, usuaris i fotos inventats. La càrrega automàtica de
-  `seed.sql` es desactiva a `config.toml`.
+  `seed.sql` es desactiva a `config.jsonc`.
 - **Rationale**: `seed.sql` és una plantilla per a l'alta a mà, amb correus d'exemple que no
   existeixen en local.
 - **Alternatives considered**: reaprofitar `seed.sql` (barrejaria dos usos).
