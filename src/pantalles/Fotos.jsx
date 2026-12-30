@@ -1,18 +1,25 @@
 import { useCallback, useEffect, useState } from 'react'
-import { afegeixAElement, amaga, carregaFotos, eliminaFotos, pujaFotos } from '../api'
-import { eliminaAmbConfirmacio, esPotEliminar } from '../fotos'
+import { afegeixAElement, amaga, carregaFotos, eliminaFotos, mostra, pujaFotos } from '../api'
+import { accions, ambFiltre, AVIS_AMAGAR, eliminaAmbConfirmacio, INICI, perFiltre } from '../fotos'
 import { diaFoto } from '../text'
+import FiltresFotos from './FiltresFotos'
 import TriaElement from './TriaElement'
 import Visor from './Visor'
+
+const BUIT = {
+  sense: 'Totes les fotos ja tenen element.',
+  totes: 'Encara no hi ha fotos.',
+  amagades: 'No hi ha cap foto amagada.',
+}
 
 /**
  * Pujar moltes fotos de cop i, després, dir de què són (com en un àlbum: no cal fer-ho en pujar-les).
  * Tocar fotos les tria; amb les triades: "Són de…", eliminar (si no han sortit mai enlloc) o amagar.
+ * Les amagades són al seu filtre, i només es poden tornar a mostrar.
  */
 export default function Fotos({ jo, enObrir }) {
   const [fotos, setFotos] = useState(null)
-  const [filtre, setFiltre] = useState('sense') // 'sense' (sense element) | 'totes'
-  const [triades, setTriades] = useState([])
+  const [{ filtre, triades }, setEstat] = useState(INICI) // filtre: 'sense' (sense element) | 'totes' | 'amagades'
   const [triantElement, setTriantElement] = useState(false)
   const [visor, setVisor] = useState(null)
   const [pujant, setPujant] = useState(null) // { fet, total, errors }
@@ -32,11 +39,17 @@ export default function Fotos({ jo, enObrir }) {
     setPujant({ fet: 0, total: llista.length, errors: 0 })
     const errors = await pujaFotos(jo.id, llista, (fet, errors) => setPujant({ fet, total: llista.length, errors }))
     setPujant(errors ? { fet: llista.length, total: llista.length, errors } : null)
-    setFiltre('sense')
+    canviaFiltre('sense')
     carrega()
   }
 
-  const tria = (id) => setTriades((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))
+  const setTriades = (triades) => setEstat((e) => ({ ...e, triades }))
+  const tria = (id) => setTriades(triades.includes(id) ? triades.filter((x) => x !== id) : [...triades, id])
+
+  function canviaFiltre(nou) {
+    setTriantElement(false)
+    setEstat((e) => ambFiltre(e, nou))
+  }
 
   async function sonDe(element) {
     setTriantElement(false)
@@ -61,9 +74,19 @@ export default function Fotos({ jo, enObrir }) {
   }
 
   async function amagaTriades() {
-    if (!confirm('Les fotos triades deixaran de sortir, però no s\'esborren. D\'acord?')) return
+    if (!confirm(AVIS_AMAGAR)) return
     try {
       await amaga(triades)
+      setTriades([])
+    } catch (err) {
+      setError(err)
+    }
+    carrega()
+  }
+
+  async function mostraTriades() {
+    try {
+      await mostra(triades)
       setTriades([])
     } catch (err) {
       setError(err)
@@ -74,8 +97,9 @@ export default function Fotos({ jo, enObrir }) {
   if (error) return <p className="error">{error.message}</p>
   if (!fotos) return <p className="ajuda">…</p>
 
-  const visibles = filtre === 'sense' ? fotos.filter((f) => f.elements.length === 0) : fotos
-  const nSense = fotos.filter((f) => f.elements.length === 0).length
+  const grups = perFiltre(fotos)
+  const visibles = grups[filtre]
+  const pot = accions(filtre, fotos, triades)
 
   return (
     <div className="fotos">
@@ -94,14 +118,7 @@ export default function Fotos({ jo, enObrir }) {
         )}
       </div>
 
-      <div className="filtres" role="group" aria-label="Quines fotos">
-        <button className={filtre === 'sense' ? 'actiu' : ''} aria-pressed={filtre === 'sense'} onClick={() => setFiltre('sense')}>
-          Per dir de què són ({nSense})
-        </button>
-        <button className={filtre === 'totes' ? 'actiu' : ''} aria-pressed={filtre === 'totes'} onClick={() => setFiltre('totes')}>
-          Totes ({fotos.length})
-        </button>
-      </div>
+      <FiltresFotos grups={grups} filtre={filtre} enTriar={canviaFiltre} />
 
       {missatge && (
         <p className="avis">
@@ -119,15 +136,21 @@ export default function Fotos({ jo, enObrir }) {
             <TriaElement jo={jo} enTriar={sonDe} enCancelar={() => setTriantElement(false)} />
           ) : (
             <div className="botons-fila">
-              <button className="principal" onClick={() => setTriantElement(true)}>
-                Són de… ({triades.length})
-              </button>
-              {esPotEliminar(fotos, triades) ? (
+              {pot.includes('sonDe') && (
+                <button className="principal" onClick={() => setTriantElement(true)}>
+                  Són de… ({triades.length})
+                </button>
+              )}
+              {pot.includes('elimina') && (
                 <button className="perill" onClick={elimina}>
                   Elimina
                 </button>
-              ) : (
-                <button onClick={amagaTriades}>Amaga</button>
+              )}
+              {pot.includes('amaga') && <button onClick={amagaTriades}>Amaga</button>}
+              {pot.includes('mostra') && (
+                <button className="principal" onClick={mostraTriades}>
+                  {triades.length === 1 ? 'Torna-la a mostrar' : `Torna-les a mostrar (${triades.length})`}
+                </button>
               )}
               <button className="discret" onClick={() => setTriades([])}>
                 Cap
@@ -138,7 +161,7 @@ export default function Fotos({ jo, enObrir }) {
       )}
 
       {visibles.length === 0 ? (
-        <p className="ajuda">{filtre === 'sense' ? 'Totes les fotos ja tenen element.' : 'Encara no hi ha fotos.'}</p>
+        <p className="ajuda">{BUIT[filtre]}</p>
       ) : (
         <div className="graella">
           {visibles.map((f, i) => (

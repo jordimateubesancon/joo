@@ -10,7 +10,7 @@ La protagonista mai la fa servir sola: és una excusa per passar una estona junt
 - Fitxa: dades (nom, tipus, com l'anomena ella, quan, la recepta…) amb «Edita» al costat del nom (i eliminar l'element), fotos a pantalla completa (triar la principal o treure'n: es queden a Fotos), on, connectats, notes i pendents.
 - Connectats: connectar elements sense escriure cap nota, canviar la paraula del vincle o treure'l. Entre persones es tria la relació (mare, fill, iaia, parella…) i des de l'altre costat es llegeix la inversa. Els germans, els avis i els néts es dedueixen dels pares.
 - Anota: una nota (i si ho ha dit ella), enllaçar o crear elements al moment, deixar un pendent.
-- Fotos: pujar-ne moltes i dir després de què són. La data i el GPS es llegeixen de la foto i només es proposen. Una foto pujada per error es pot eliminar; si ha sortit mai en un element, només es pot amagar.
+- Fotos: pujar-ne moltes i dir després de què són. La data i el GPS es llegeixen de la foto i només es proposen. Una foto pujada per error es pot eliminar; si ha sortit mai en un element, només es pot amagar. Les amagades es troben a «Amagades» i es poden tornar a mostrar.
 - Pendents: el que queda per fer, amb el seu element.
 
 Stack: React (Vite) + Supabase (Postgres, autenticació, fitxers privats). Llicència: AGPL-3.0.
@@ -65,7 +65,7 @@ supabase/migrations/0006_fotos_que_han_sortit.sql  una foto que ha sortit mai en
 supabase/config.jsonc                    Supabase local, per als tests
 supabase/seed.sql                        alta a mà d'un "jo" i els seus membres
 src/api.js                               totes les crides a Supabase
-src/fotos.js                             quines fotos es poden eliminar
+src/fotos.js                             regles de Fotos: filtres i què es pot fer amb les triades
 src/familia.js                           el que es dedueix de pares i parelles (germans, avis, néts), sense desar-ho
 src/relacions.js                         relacions entre persones i com es llegeix un vincle des de cada costat
 src/graf.js                              càlculs de la vista graf (qui surt al voltant i on)

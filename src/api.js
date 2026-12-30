@@ -451,20 +451,20 @@ export async function marcaFet(id) {
 // ─── Fotos ─────────────────────────────────────────────────────────────────
 
 /**
- * Totes les fotos visibles del joO, les més noves primer, amb la miniatura, la data
- * i els elements on surten. `haSortit`: si ha sortit mai en algun, encara que se n'hagi tret.
+ * Totes les fotos del joO, també les amagades (`amagada`), les més noves primer, amb la miniatura,
+ * la data i els elements on surten (o on tornaran a sortir, si és amagada). `haSortit`: si ha
+ * sortit mai en algun, encara que se n'hagi tret.
  */
 export async function carregaFotos(joId) {
   const files = comprova(
     await supabase
       .from('nodes')
       .select(
-        'id, fitxers(ruta, miniatura, data_foto), ' +
+        'id, amagat, fitxers(ruta, miniatura, data_foto), ' +
           'vincles!vincles_origen_fkey(tipus, amagat, element:nodes!vincles_desti_fkey(id, nom, amagat))',
       )
       .eq('jo', joId)
       .eq('tipus', 'mitja')
-      .eq('amagat', false)
       .order('creat', { ascending: false }),
   )
   const fotos = files
@@ -472,6 +472,7 @@ export async function carregaFotos(joId) {
     .map((n) => ({
       id: n.id,
       ...n.fitxers,
+      amagada: n.amagat,
       elements: n.vincles
         .filter((v) => v.tipus === 'mostra' && !v.amagat && v.element && !v.element.amagat)
         .map((v) => v.element),
@@ -519,6 +520,11 @@ export async function eliminaFotos(ids) {
     const { error } = await supabase.storage.from(BUCKET).remove(rutes)
     if (error) console.error('Les fotos s\'han eliminat, però no tots els fitxers', error)
   }
+}
+
+/** Torna a mostrar fotos amagades. Surten on sortien: amagar-les no en va tocar els vincles. */
+export async function mostra(ids) {
+  comprova(await supabase.from('nodes').update({ amagat: false }).eq('tipus', 'mitja').in('id', ids))
 }
 
 /** Amaga nodes (fotos o elements). Els records no s'esborren. */
