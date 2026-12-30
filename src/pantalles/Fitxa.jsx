@@ -472,7 +472,7 @@ export default function Fitxa({ jo, id, enObrir, enTancar, enEliminar }) {
           </button>
         ) : (
           <form className="botons-fila nou-pendent" onSubmit={desaPendent}>
-            <input autoFocus value={nouPendent} placeholder="falta una foto de la Caseta" onChange={(e) => setNouPendent(e.target.value)} />
+            <input autoFocus value={nouPendent} placeholder="falta una foto de la casa del poble" onChange={(e) => setNouPendent(e.target.value)} />
             <button type="submit" className="principal" disabled={!nouPendent.trim()}>
               Desa
             </button>

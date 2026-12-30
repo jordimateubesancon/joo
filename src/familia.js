@@ -48,7 +48,7 @@ export function deduitsDe(id, vincles) {
 
 /**
  * Després de dir que `a` i `b` són pare i fill, o parella: a qui potser li falta l'altre
- * progenitor. [{ pare, fills }], per preguntar "També és filla de la Teresa?". No es dona per
+ * progenitor. [{ pare, fills }], per preguntar "També és filla de la Berta?". No es dona per
  * fet: pot ser fill d'una altra relació.
  */
 export function faltaProgenitor(a, b, vincles) {
@@ -71,7 +71,7 @@ export function faltaProgenitor(a, b, vincles) {
 
 /**
  * El nom de pila d'un pare o una mare, si es pot saber: fins al cognom que comparteix amb
- * algun fill ("Joan Carles Paris", de la "Júlia Paris Mateu" → "Joan Carles"). Si no, sencer.
+ * algun fill ("Pere Joan Roca", de l'"Ona Roca Vidal" → "Pere Joan"). Si no, sencer.
  */
 export function nomDePila(nom, fills) {
   const cognoms = new Set(fills.flatMap((f) => (f.nom ?? '').split(' ').slice(1)))
@@ -80,7 +80,7 @@ export function nomDePila(nom, fills) {
   return i > 0 ? paraules.slice(0, i).join(' ') : nom || '(sense nom)'
 }
 
-/** "del Joan", "de la Teresa", "de l'Anna"; sense saber si és ell o ella, "de Joan". */
+/** "del Pau", "de la Berta", "de l'Anna"; sense saber si és ell o ella, "de Pau". */
 export function deNom(nom, genere) {
   const vocal = /^h?[aeiouàèéíòóú]/i.test(nom)
   if (!genere) return vocal ? `d'${nom}` : `de ${nom}`
@@ -88,13 +88,13 @@ export function deNom(nom, genere) {
   return genere === 'ell' ? `del ${nom}` : `de la ${nom}`
 }
 
-/** "el Joan", "la Nicole", "l'Anna"; sense saber si és ell o ella, "Joan". Si ja porta article, igual. */
+/** "el Pau", "la Carme", "l'Anna"; sense saber si és ell o ella, "Pau". Si ja porta article, igual. */
 export const elNom = (nom, genere) =>
   /^(la |el |en |na |l['’])/i.test(nom)
     ? nom
     : deNom(nom, genere).replace(/^del /, 'el ').replace(/^(de |d')/, '')
 
-/** "la Mariona, la Rut i la Joana" */
+/** "la Laia, la Clara i la Marta" */
 export function llista(noms) {
   return noms.length < 2 ? noms.join('') : `${noms.slice(0, -1).join(', ')} i ${noms.at(-1)}`
 }

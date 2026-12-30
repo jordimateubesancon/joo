@@ -51,7 +51,7 @@ export default function Anota({ jo, element, connectats, enDesar, enCancelar }) 
         autoFocus
         rows={3}
         value={text}
-        placeholder={hoDiuElla ? 'Tal com ho ha dit: «Del burro, sí!»' : 'Ens hi va pujar el burro Roseau.'}
+        placeholder={hoDiuElla ? 'Tal com ho ha dit: «De la gossa, sí!»' : 'Ens hi va acompanyar la gossa Boira.'}
         onChange={(e) => setText(e.target.value)}
         aria-label="Nota"
       />

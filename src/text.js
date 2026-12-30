@@ -23,7 +23,7 @@ export function nomTipus(tipus) {
 
 /**
  * Text per comparar al cercador: sense accents, majúscules ni signes.
- * "Ca l'Enric" → "ca l enric"; "Orlú" → "orlu".
+ * "Ca l'Arnau" → "ca l arnau"; "Besalú" → "besalu".
  */
 export function normalitza(text) {
   return (text ?? '')

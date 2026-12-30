@@ -45,7 +45,7 @@ export default function Pendents({ jo, enObrir }) {
         <button onClick={() => setNou('')}>+ Pendent</button>
       ) : (
         <form className="botons-fila nou-pendent" onSubmit={desa}>
-          <input autoFocus value={nou} placeholder="buscar fotos de la Caseta per casa" onChange={(e) => setNou(e.target.value)} />
+          <input autoFocus value={nou} placeholder="buscar fotos de la casa del poble" onChange={(e) => setNou(e.target.value)} />
           <button type="submit" className="principal" disabled={!nou.trim()}>
             Desa
           </button>

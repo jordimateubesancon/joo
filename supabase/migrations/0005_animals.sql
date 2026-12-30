@@ -1,4 +1,4 @@
--- joO · Tipus d'element nou: 'animal' (la Nala, el burro Roseau…).
+-- joO · Tipus d'element nou: 'animal' (la gossa Boira…).
 -- Només amplia la llista de tipus permesos: no canvia cap dada. Es pot executar més d'una vegada.
 begin;
 
