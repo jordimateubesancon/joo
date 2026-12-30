@@ -93,7 +93,7 @@ element, només amagar.
 - [X] T019 [P] Actualitzar `README.md`: la fitxa ja no elimina fotos, la regla nova («que no hagi sortit mai a cap element»), la migració 0006 a les dues llistes, `src/fotos.js`, i com passar `npm test` i `npm run test:bd`
 - [X] T020 Executar `npm test`, `npm run test:bd` i `npm run build`, i comprovar que no hi ha cap dada real ni cap clau entre els canvis
 - [X] T021 Fer amb en Jordi la comprovació a mà de `specs/001-treure-foto-amaga/quickstart.md`, amb fotos de prova
-- [ ] T022 Quan en Jordi ho demani: commit, executar `supabase/migrations/0006_fotos_que_han_sortit.sql` al projecte real i, després, push
+- [X] T022 Quan en Jordi ho demani: commit, executar `supabase/migrations/0006_fotos_que_han_sortit.sql` al projecte real i, després, push
 
 ---
 
