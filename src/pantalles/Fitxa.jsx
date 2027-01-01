@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   afegeixFotos, amagaNota, carregaEtapes, carregaFitxa, carregaNotes, carregaPendents, creaPendent, desaElement,
-  eliminaElement, fesPrincipal, intercanviaOrdre, marcaFet, posaLloc, treuFotos,
+  eliminaElement, fesPrincipal, intercanviaOrdre, marcaFet, posaLloc, posaPosicio, treuFotos,
 } from '../api'
 import { esPersona, rolDe } from '../relacions'
 import { TIPUS, anysFotos, dia, nFotos, qui } from '../text'
 import Connectats from './Connectats'
+import PosaPosicio from './PosaPosicio'
 import TriaElement from './TriaElement'
 import Visor from './Visor'
 
@@ -160,6 +161,15 @@ export default function Fitxa({ jo, id, enObrir, enTancar, enEliminar }) {
     } catch (err) {
       setError(err)
     }
+  }
+
+  /** Es posa també als atributs carregats: si no, «Desa» escriuria els d'abans i la perdria. */
+  async function desaPosicio(posicio) {
+    await posaPosicio(id, posicio)
+    setFitxa((f) => {
+      const { posicio: _, ...atributs } = f.atributs
+      return { ...f, atributs: posicio ? { ...atributs, posicio } : atributs }
+    })
   }
 
   async function mouEtapa(d) {
@@ -391,6 +401,10 @@ export default function Fitxa({ jo, id, enObrir, enTancar, enEliminar }) {
             <button onClick={() => setTriantLloc(true)}>+ Lloc</button>
           )}
         </section>
+      )}
+
+      {fitxa.tipus === 'lloc' && (
+        <PosaPosicio element={fitxa} enDesar={desaPosicio} />
       )}
 
       {/* Ordre de l'etapa */}

@@ -6,6 +6,7 @@ La protagonista mai la fa servir sola: és una excusa per passar una estona junt
 **Estat: prototip 2 · àlbum navegable** — joO acompanya la conversa amb tres gestos: buscar, navegar i anotar.
 
 - Inici: la protagonista al centre i, al voltant, què hi ha a joO (persones, animals, etapes, llocs, moments i sabers), amb fotos i quants n'hi ha. «Persones» obre el graf; la resta, els seus elements amb la foto gran.
+- Mapa dels llocs: a «Llocs» es tria entre fotos i mapa. La posició es posa a «Edita»: tocant el mapa, buscant un nom o confirmant la que porten les fotos.
 - Cerca, a l'Inici i al graf (sense accents): només queda el que es diu així i el que hi està connectat. Si no hi és, es crea al moment.
 - Tot: llista de tots els elements, amb cercador i filtres per tipus.
 - Graf (amb el nom que hi posa ella; cada relació sempre al mateix lloc: pares a dalt, fills a baix, germans a l'esquerra, parella a la dreta, la resta en una franja): la protagonista al centre i els seus connectats al voltant; tocar-ne un el porta al centre. Si n'hi ha molts, van per grups: les persones, per la relació (fills, néts, amics…). Una casella a la fitxa treu un element del graf.
@@ -53,6 +54,11 @@ Si canvien les migracions, `npx supabase db reset` refà la base local. No facis
 2. **Settings → Secrets and variables → Actions → Variables**: `SUPABASE_URL` i `SUPABASE_KEY` (la clau pública; mai la secreta).
 3. Cada push a `main` publica a `https://<usuari>.github.io/<repo>/`.
 
+### 5. Serveis del mapa
+El mapa i la cerca per nom fan servir els serveis gratuïts d'OpenStreetMap, sense clau ni cap garantia. Llegeix-ne les condicions abans de fer-ne un ús més gran que el d'una família: [imatges del mapa](https://operations.osmfoundation.org/policies/tiles/) i [cerca, Nominatim](https://operations.osmfoundation.org/policies/nominatim/). La cerca admet una petició per segon entre tots els usuaris, prohibeix buscar mentre s'escriu i demana no enviar-hi dades personals. El servei del mapa sap quina zona es mira; el de la cerca, el text que s'hi escriu.
+
+Per canviar de servei, sense tocar codi: variables `MAPA_URL` (amb `{z}`, `{x}` i `{y}`) i `CERCA_URL` (compatible amb Nominatim) a GitHub, i tornar a publicar. En local, `VITE_MAPA_URL` i `VITE_CERCA_URL` a `.env`. Si el servei nou demana una altra cita, es canvia a `src/pantalles/llencMapa.js` i `src/pantalles/PosaPosicio.jsx`.
+
 ---
 
 ## Estructura
@@ -73,8 +79,9 @@ src/familia.js                           el que es dedueix de pares i parelles (
 src/relacions.js                         relacions entre persones i com es llegeix un vincle des de cada costat
 src/graf.js                              càlculs de la vista graf (qui surt al voltant i on)
 src/cerca.js                             què queda al graf quan es busca un text
+src/mapa.js                              càlculs del mapa dels llocs i la cerca per nom
 src/inici.js                             què surt a l'Inici: els sis tipus i quants n'hi ha
-src/pantalles/                           Entrar · Inici · Llista · Tipus · Graf · Fitxa · Connectats · Anota · Fotos · Pendents · Visor · TriaElement
+src/pantalles/                           Entrar · Inici · Llista · Tipus · Graf · Fitxa · Connectats · Anota · Fotos · Pendents · Visor · TriaElement · Mapa · PosaPosicio
 ```
 
 Principis: l'opció més simple (el que és complex porta la justificació al costat) i els records no s'esborren (com a màxim, s'amaguen). Només es pot eliminar una foto que no hagi sortit mai a cap element o que ja estigui amagada.

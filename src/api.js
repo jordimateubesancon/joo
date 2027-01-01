@@ -3,6 +3,7 @@ import exifr from 'exifr/dist/lite.esm.mjs'
 import { supabase } from './supabase'
 import { dedueix, deduitsDe, faltaProgenitor } from './familia'
 import { haSortit } from './fotos'
+import { esPosicio } from './mapa'
 import { ROLS, esPersona, vincleDeRol } from './relacions'
 import { VINCLE_SENSE_PARAULA, tipusVincle } from './text'
 
@@ -269,7 +270,7 @@ export async function carregaFitxa(id) {
   const [entrants, sortints] = await Promise.all([
     supabase
       .from('vincles')
-      .select('id, tipus, atributs, altre:nodes!vincles_origen_fkey(id, nom, tipus, atributs, amagat, fitxers(ruta, miniatura, data_foto))')
+      .select('id, tipus, atributs, altre:nodes!vincles_origen_fkey(id, nom, tipus, atributs, amagat, fitxers(ruta, miniatura, data_foto, lat, lon))')
       .eq('desti', id)
       .eq('amagat', false),
     supabase
@@ -365,6 +366,14 @@ export async function canviaVincle(vincle, { tipus, origen, desti }) {
 export async function posaGenere(id, genere) {
   const { atributs } = comprova(await supabase.from('nodes').select('atributs').eq('id', id).single())
   comprova(await supabase.from('nodes').update({ atributs: { ...atributs, genere } }).eq('id', id))
+}
+
+/** Posa, canvia o treu (null) la posició d'un lloc. Es rellegeixen els atributs, com a posaGenere. */
+export async function posaPosicio(id, posicio) {
+  if (posicio && !esPosicio(posicio)) throw new Error('Aquesta posició no és vàlida.')
+  const { posicio: _, ...atributs } = comprova(await supabase.from('nodes').select('atributs').eq('id', id).single()).atributs
+  if (posicio) atributs.posicio = { lat: posicio.lat, lon: posicio.lon }
+  comprova(await supabase.from('nodes').update({ atributs }).eq('id', id))
 }
 
 /** Treu un vincle entre elements: s'amaga, no s'esborra. */
