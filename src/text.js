@@ -34,6 +34,9 @@ export function normalitza(text) {
     .trim()
 }
 
+/** Per comparar també sense espais: "cal arnau" troba "Ca l'Arnau". */
+export const compacte = (text) => normalitza(text).replace(/ /g, '')
+
 /** Etapes per ordre de vida (les que no en tenen, al final); la resta, per nom. */
 export function ordena(a, b) {
   if (a.tipus === 'etapa' && b.tipus === 'etapa') {

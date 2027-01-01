@@ -191,7 +191,7 @@ function triats(pas, elements, vincles) {
   })
 }
 
-const FILES_DALT = ['avis', 'pares']
+const FILES_DALT = ['trobats', 'avis', 'pares'] // 'trobats': el que surt en buscar (cerca.js)
 const FILES_BAIX = ['fills', 'nets', 'franja']
 
 /**

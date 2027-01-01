@@ -14,7 +14,7 @@ import Vista from './pantalles/Vista'
 import { TIPUS } from './text'
 
 // Pantalles on es torna des d'un element, amb el nom que surt al botó (el del tipus, si és un tipus)
-const ORIGENS = { pendents: 'Pendents', fotos: 'Fotos', graf: 'Graf', llista: 'Cerca', tipus: null }
+const ORIGENS = { pendents: 'Pendents', fotos: 'Fotos', graf: 'Graf', llista: 'Tot', tipus: null }
 
 // Navegació mínima per estat (sense router): inici → element → element connectat → …
 // `edita`: l'element s'està editant (Fitxa) i no només mirant (Vista)
@@ -25,6 +25,8 @@ export default function App() {
   const [vista, setVista] = useState({ nom: 'inici' })
   // La cerca es conserva en anar i tornar d'una fitxa
   const [cerca, setCerca] = useState({ text: '', filtre: 'tot' })
+  // El que es busca a l'Inici, al graf i a un tipus: el mateix text, per passar de l'un a l'altre
+  const [text, setText] = useState('')
   // El camí del graf, també
   const [cami, setCami] = useState([])
   // El tipus que s'està mirant, també
@@ -81,10 +83,16 @@ export default function App() {
         : { nom: v.origen in ORIGENS ? v.origen : 'inici' },
     )
 
-  /** La llista de cerca, neta: `escriu`, amb el teclat a punt; `comencaNou`, creant un element. */
-  const llista = (com, filtre = 'tot') => {
-    setCerca({ text: '', filtre })
-    setVista({ nom: 'llista', ...com })
+  /** La llista de tots els elements. */
+  const tot = () => {
+    setCerca({ text: '', filtre: 'tot' })
+    setVista({ nom: 'llista' })
+  }
+  /** Crear un element, amb el nom que es buscava si no hi era. */
+  const crea = (nom, filtre = 'tot') => {
+    setText('')
+    setCerca({ text: nom, filtre })
+    setVista({ nom: 'llista', comencaNou: true })
   }
   const nomDelTipus = TIPUS.find((t) => t.id === tipus)?.pl
 
@@ -116,7 +124,7 @@ export default function App() {
             <button className="discret" onClick={inici}>
               ← Inici
             </button>
-            <Graf jo={jo} cami={cami} setCami={setCami} enObrir={obre} />
+            <Graf jo={jo} cami={cami} setCami={setCami} text={text} setText={setText} enObrir={obre} enCrear={crea} />
           </>
         ) : vista.nom === 'llista' ? (
           <>
@@ -127,7 +135,6 @@ export default function App() {
               jo={jo}
               cerca={cerca}
               setCerca={setCerca}
-              escriu={vista.escriu}
               comencaNou={vista.comencaNou}
               enObrir={obre}
               enCrear={(id) => setVista({ nom: 'fitxa', id, edita: true, enrere: [], origen: 'llista' })}
@@ -138,7 +145,14 @@ export default function App() {
             <button className="discret" onClick={inici}>
               ← Inici
             </button>
-            <Tipus jo={jo} tipus={tipus} enObrir={obre} enNou={() => llista({ comencaNou: true }, tipus)} />
+            <Tipus
+              jo={jo}
+              tipus={tipus}
+              text={text}
+              setText={setText}
+              enObrir={obre}
+              enNou={(nom) => crea(nom, tipus)}
+            />
           </>
         ) : vista.nom === 'pendents' ? (
           <>
@@ -176,7 +190,8 @@ export default function App() {
         ) : (
           <Inici
             jo={jo}
-            enCercar={() => llista({ escriu: true })}
+            text={text}
+            setText={setText}
             enTipus={(t) => {
               if (t === 'persona') {
                 setCami([]) // des de l'Inici, sempre comença per la protagonista
@@ -187,7 +202,8 @@ export default function App() {
               }
             }}
             enObrir={obre}
-            enNou={() => llista({ comencaNou: true })}
+            enNou={crea}
+            enTot={tot}
             enFotos={() => setVista({ nom: 'fotos' })}
             enPendents={() => setVista({ nom: 'pendents' })}
           />

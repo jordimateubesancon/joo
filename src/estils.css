@@ -257,8 +257,10 @@ button.node {
 }
 
 /* Inici: el dibuix del graf, amb el cercador a dalt i la gestió a baix */
-.busca { width: 100%; margin-bottom: 0.8em; text-align: left; color: var(--suau); font-size: 1.1rem; border-radius: 12px; }
-.gestio { justify-content: center; margin-top: 0.5em; }
+.cercador .ajuda { margin: 0.4em 0 0; }
+.gestio { justify-content: center; gap: 0; margin-top: 0.5em; }
+.gestio button { padding-inline: 0.45em; }
+@media (min-width: 360px) { .gestio button { padding-inline: 0.75em; } }
 
 /* Els elements d'un tipus */
 .de-tipus h1 { font-size: 1.7rem; margin: 0.3em 0 0.6em; }
