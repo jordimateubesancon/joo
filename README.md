@@ -10,7 +10,7 @@ La protagonista mai la fa servir sola: és una excusa per passar una estona junt
 - Fitxa: dades (nom, tipus, com l'anomena ella, quan, la recepta…) amb «Edita» al costat del nom (i eliminar l'element), fotos a pantalla completa (triar la principal o treure'n: es queden a Fotos), on, connectats, notes i pendents.
 - Connectats: connectar elements sense escriure cap nota, canviar la paraula del vincle o treure'l. Entre persones es tria la relació (mare, fill, iaia, parella…) i des de l'altre costat es llegeix la inversa. Els germans, els avis i els néts es dedueixen dels pares.
 - Anota: una nota (i si ho ha dit ella), enllaçar o crear elements al moment, deixar un pendent.
-- Fotos: pujar-ne moltes i dir després de què són. La data i el GPS es llegeixen de la foto i només es proposen. Una foto pujada per error es pot eliminar; si ha sortit mai en un element, només es pot amagar. Les amagades es troben a «Amagades» i es poden tornar a mostrar.
+- Fotos: pujar-ne moltes i dir després de què són. La data i el GPS es llegeixen de la foto i només es proposen. Una foto pujada per error es pot eliminar; si ha sortit mai en un element, només es pot amagar. Les amagades es troben a «Amagades»: es poden tornar a mostrar o eliminar per sempre.
 - Pendents: el que queda per fer, amb el seu element.
 
 Stack: React (Vite) + Supabase (Postgres, autenticació, fitxers privats). Llicència: AGPL-3.0.
@@ -21,7 +21,7 @@ Stack: React (Vite) + Supabase (Postgres, autenticació, fitxers privats). Llic�
 
 ### 1. Supabase
 1. Crea un projecte a [supabase.com](https://supabase.com) (pla gratuït, regió a la UE).
-2. **SQL Editor** → enganxa i executa, per ordre, els fitxers de `supabase/migrations/` (`0001_…` a `0006_…`).
+2. **SQL Editor** → enganxa i executa, per ordre, els fitxers de `supabase/migrations/` (`0001_…` a `0007_…`).
 3. **Authentication → Sign In / Providers**: desactiva *Allow new users to sign up*. Només entra qui dones d'alta tu.
 4. **Authentication → Users → Add user → Create new user**: un usuari per persona (correu + contrasenya, *Auto Confirm User* marcat).
 5. **SQL Editor** → edita i executa `supabase/seed.sql` (nom de la protagonista i correus dels membres).
@@ -62,6 +62,7 @@ supabase/migrations/0003_prototip2.sql   prototip 2: notes, pendents i metadades
 supabase/migrations/0004_noms_membres.sql  nom de cada membre (qui ha escrit cada nota)
 supabase/migrations/0005_animals.sql       tipus d'element nou: animal
 supabase/migrations/0006_fotos_que_han_sortit.sql  una foto que ha sortit mai en un element no es pot eliminar
+supabase/migrations/0007_eliminar_amagades.sql  una foto amagada sí que es pot eliminar
 supabase/config.jsonc                    Supabase local, per als tests
 supabase/seed.sql                        alta a mà d'un "jo" i els seus membres
 src/api.js                               totes les crides a Supabase
@@ -72,4 +73,4 @@ src/graf.js                              càlculs de la vista graf (qui surt al 
 src/pantalles/                           Entrar · Inici · Graf · Fitxa · Connectats · Anota · Fotos · Pendents · Visor · TriaElement
 ```
 
-Principis: l'opció més simple (el que és complex porta la justificació al costat) i els records no s'esborren (com a màxim, s'amaguen). Només es pot eliminar una foto pujada per error que no hagi sortit mai a cap element.
+Principis: l'opció més simple (el que és complex porta la justificació al costat) i els records no s'esborren (com a màxim, s'amaguen). Només es pot eliminar una foto que no hagi sortit mai a cap element o que ja estigui amagada.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { carregaJo } from './api'
+import { vigilaTancament } from './fotos'
 import Entrar from './pantalles/Entrar'
 import Inici from './pantalles/Inici'
 import Fitxa from './pantalles/Fitxa'
@@ -20,12 +21,16 @@ export default function App() {
   const [cerca, setCerca] = useState({ text: '', filtre: 'tot' })
   // El camí del graf, també
   const [cami, setCami] = useState([])
+  // Fotos que s'estan eliminant o no s'han acabat d'eliminar: aquí, perquè canviar de pantalla no ho perdi
+  const [eliminacio, setEliminacio] = useState(null)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSessio(data.session))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSessio(s))
     return () => data.subscription.unsubscribe()
   }, [])
+
+  useEffect(() => vigilaTancament(window, eliminacio), [eliminacio])
 
   useEffect(() => {
     if (sessio) carregaJo().then(setJo).catch(setError)
@@ -89,7 +94,7 @@ export default function App() {
             <button className="discret" onClick={inici}>
               ← Inici
             </button>
-            <Fotos jo={jo} enObrir={obre} />
+            <Fotos jo={jo} enObrir={obre} eliminacio={eliminacio} setEliminacio={setEliminacio} />
           </>
         ) : vista.nom === 'graf' ? (
           <>
