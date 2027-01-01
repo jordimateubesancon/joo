@@ -87,13 +87,13 @@ button.perill { background: #a3261b; border-color: #a3261b; color: #fff; }
   font-size: 0.75rem; background: rgba(255, 255, 255, 0.9); color: var(--suau);
 }
 
-/* Prototip 2 · Inici */
+/* Llista */
 .capcalera .marca { padding-left: 0; color: var(--text); }
 .cercador { position: sticky; top: 0; z-index: 1; background: var(--fons); padding: 0.5em 0; }
 .cercador input[type='search'] { font-size: 1.3rem; padding: 0.7em 0.8em; border-radius: 12px; }
 .filtres { display: flex; gap: 0.4em; overflow-x: auto; padding: 0.6em 0 0.2em; scrollbar-width: none; }
 .filtres button { flex: none; min-height: 40px; padding: 0.3em 0.9em; border-radius: 20px; }
-.inici > .botons-fila { margin: 0.6em 0 1em; }
+.llista > .botons-fila { margin: 0.6em 0 1em; }
 .nou { background: #fff; border: 1px solid var(--vora); border-radius: 12px; padding: 0.2em 1em 1em; margin: 0.6em 0 1em; }
 .nou .botons-fila { margin-top: 0.8em; }
 
@@ -184,11 +184,6 @@ button.petit { min-height: 36px; padding: 0.2em 0.8em; font-size: 0.9rem; }
 .nou-pendent input { flex: 1; min-width: 12rem; }
 
 /* Prototip 2 · Pendents */
-.pendents-boto { margin-left: auto; display: inline-flex; align-items: center; gap: 0.4em; }
-.comptador-pendents {
-  background: var(--accent); color: #fff; border-radius: 12px; min-width: 1.6em; padding: 0 0.4em;
-  font-size: 0.85rem; line-height: 1.6em; text-align: center;
-}
 .pendents-pantalla h1 { font-size: 1.7rem; margin: 0.3em 0 0.6em; }
 .pendents-pantalla .pendents { margin-top: 1em; }
 .pendents li .xip { margin-top: 0.3em; }
@@ -260,6 +255,16 @@ button.node {
 @media (prefers-reduced-motion: reduce) {
   .linies, .llenc, .franja, button.node, .node .rodona { animation: none; transition: none; }
 }
+
+/* Inici: el dibuix del graf, amb el cercador a dalt i la gestió a baix */
+.busca { width: 100%; margin-bottom: 0.8em; text-align: left; color: var(--suau); font-size: 1.1rem; border-radius: 12px; }
+.gestio { justify-content: center; margin-top: 0.5em; }
+
+/* Els elements d'un tipus */
+.de-tipus h1 { font-size: 1.7rem; margin: 0.3em 0 0.6em; }
+.targetes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.8em; margin-bottom: 1em; }
+.targetes button { min-width: 0; padding: 0 0 0.6em; border-radius: 14px; overflow: hidden; overflow-wrap: break-word; font-weight: 600; line-height: 1.25; }
+.targetes .rodona { aspect-ratio: 1; margin-bottom: 0.5em; border: none; border-radius: 0; background: #f3d3c1; }
 
 /* Prototip 2 · Vista d'un element: la pantalla que es mira amb ella. Lletra gran i poques coses */
 .navega .edita { margin-left: auto; padding-right: 0; }

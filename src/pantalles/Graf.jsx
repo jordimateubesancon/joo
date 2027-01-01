@@ -1,25 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { carregaElements, carregaVincles, urls } from '../api'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { carregaElements, carregaVincles } from '../api'
 import { dedueix } from '../familia'
 import { anell, avanca, disposicio, llegeixPas, netejaCami, nomPas } from '../graf'
 import { TIPUS, nomGraf, nomTipus, ordena } from '../text'
+import { Mosaic, estilNode, useAmplada, useFotoGran } from './llenc'
 import Rodona from './Rodona'
 
 const esProta = (e) => e.tipus === 'protagonista'
 const posTipus = (e) => TIPUS.findIndex((t) => t.u === nomTipus(e.tipus))
-
-/** Un grup es veu amb les cares dels seus: abans les fotos que un número. */
-function Mosaic({ membres }) {
-  const amb = membres.filter((m) => m.urlMin).slice(0, 4)
-  if (!amb.length) return <Rodona element={membres[0]} />
-  return (
-    <span className={`rodona mosaic de${amb.length}`}>
-      {amb.map((m) => (
-        <img key={m.id} src={m.urlMin} alt="" draggable={false} />
-      ))}
-    </span>
-  )
-}
 
 /**
  * Vista graf: un element al centre i els seus connectats al voltant. Tocar-ne un el porta
@@ -30,8 +18,6 @@ function Mosaic({ membres }) {
  */
 export default function Graf({ jo, cami, setCami, enObrir }) {
   const [dades, setDades] = useState(null) // { elements, vincles }
-  const [mida, setMida] = useState(null) // amplada del llenç
-  const [fotoGran, setFotoGran] = useState(null) // { id, url }
   const [error, setError] = useState(null)
   const llenc = useRef(null)
   const molla = useRef(null)
@@ -53,15 +39,7 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
   const passos = arrel ? netejaCami(cami, arrel.id, perId) : []
   const pas = passos.at(-1)
   const centre = pas && perId.get(llegeixPas(pas).id)
-
-  useLayoutEffect(() => {
-    if (!llenc.current) return
-    const mesura = () => setMida(llenc.current.clientWidth)
-    mesura()
-    const ro = new ResizeObserver(mesura)
-    ro.observe(llenc.current)
-    return () => ro.disconnect()
-  }, [!!arrel])
+  const mida = useAmplada(llenc, !!arrel)
 
   // Amb un camí llarg, es veu sempre l'últim pas (la protagonista queda fixa a l'esquerra)
   useEffect(() => {
@@ -73,23 +51,7 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
     }
   }, [pas])
 
-  // Al centre, la foto gran: la miniatura no es veuria prou bé
-  useEffect(() => {
-    if (!centre?.foto) return
-    let viu = true
-    urls([centre.foto])
-      .then(([url]) => {
-        if (!url) return
-        // Es canvia quan ja s'ha baixat, perquè no quedi en blanc
-        const img = new Image()
-        img.onload = () => viu && setFotoGran({ id: centre.id, url })
-        img.src = url
-      })
-      .catch(console.error) // queda la miniatura
-    return () => {
-      viu = false
-    }
-  }, [centre?.id, centre?.foto])
+  const urlCentre = useFotoGran(centre)
 
   if (error) return <p className="error">{error.message}</p>
   if (!dades) return <p className="ajuda">…</p>
@@ -135,11 +97,7 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
               <button
                 key={n.pas}
                 className={`node${n.esCentre ? ' centre' : passos.includes(n.pas) ? ' vist' : ''}${n.zona === 'franja' ? ' a-part' : ''}`}
-                style={{
-                  '--mida': `${n.mida}px`,
-                  width: n.caixa,
-                  transform: `translate(${n.x - n.caixa / 2}px, ${n.y - n.mida / 2}px)`,
-                }}
+                style={estilNode(n)}
                 onClick={() => (n.esCentre ? enObrir(n.pas) : ves(n.pas))}
               >
                 {n.membres ? (
@@ -148,7 +106,7 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
                   <Rodona
                     element={n.element}
                     resta={n.resta}
-                    url={n.esCentre && fotoGran?.id === n.pas ? fotoGran.url : undefined}
+                    url={n.esCentre ? urlCentre : undefined}
                   />
                 )}
                 <span className="nom">{n.nom ?? nomGraf(n.element)}</span>

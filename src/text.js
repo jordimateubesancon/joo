@@ -12,7 +12,7 @@ export const TIPUS = [
   { id: 'animal', u: 'Animal', pl: 'Animals' },
   { id: 'etapa', u: 'Etapa', pl: 'Etapes' },
   { id: 'lloc', u: 'Lloc', pl: 'Llocs' },
-  { id: 'fet', u: 'Fet', pl: 'Fets' },
+  { id: 'fet', u: 'Moment', pl: 'Moments' },
   { id: 'saber', u: 'Saber', pl: 'Sabers' },
 ]
 

@@ -7,8 +7,14 @@ import Inici from './pantalles/Inici'
 import Fitxa from './pantalles/Fitxa'
 import Fotos from './pantalles/Fotos'
 import Graf from './pantalles/Graf'
+import Llista from './pantalles/Llista'
 import Pendents from './pantalles/Pendents'
+import Tipus from './pantalles/Tipus'
 import Vista from './pantalles/Vista'
+import { TIPUS } from './text'
+
+// Pantalles on es torna des d'un element, amb el nom que surt al botó (el del tipus, si és un tipus)
+const ORIGENS = { pendents: 'Pendents', fotos: 'Fotos', graf: 'Graf', llista: 'Cerca', tipus: null }
 
 // Navegació mínima per estat (sense router): inici → element → element connectat → …
 // `edita`: l'element s'està editant (Fitxa) i no només mirant (Vista)
@@ -21,6 +27,8 @@ export default function App() {
   const [cerca, setCerca] = useState({ text: '', filtre: 'tot' })
   // El camí del graf, també
   const [cami, setCami] = useState([])
+  // El tipus que s'està mirant, també
+  const [tipus, setTipus] = useState(null)
   // Fotos que s'estan eliminant o no s'han acabat d'eliminar: aquí, perquè canviar de pantalla no ho perdi
   const [eliminacio, setEliminacio] = useState(null)
 
@@ -50,7 +58,7 @@ export default function App() {
 
   const inici = () => setVista({ nom: 'inici' })
   // D'una fitxa a una altra (connectats): es guarda d'on venim per poder tornar
-  // `origen`: la pantalla on es torna quan s'acaben les fitxes (inici, graf, fotos o pendents)
+  // `origen`: la pantalla on es torna quan s'acaben les fitxes (inici o una d'ORIGENS)
   const obre = (id) =>
     setVista((v) =>
       v.nom === 'fitxa'
@@ -63,15 +71,22 @@ export default function App() {
       const cami = (v.enrere ?? []).filter((x) => x !== id)
       return cami.length
         ? { ...v, edita: false, id: cami.at(-1), enrere: cami.slice(0, -1) }
-        : { nom: ['pendents', 'fotos', 'graf'].includes(v.origen) ? v.origen : 'inici' }
+        : { nom: v.origen in ORIGENS ? v.origen : 'inici' }
     })
   const edita = (si) => setVista((v) => ({ ...v, edita: si }))
   const enrere = () =>
     setVista((v) =>
       v.enrere?.length
         ? { ...v, id: v.enrere.at(-1), enrere: v.enrere.slice(0, -1) }
-        : { nom: ['pendents', 'fotos', 'graf'].includes(v.origen) ? v.origen : 'inici' },
+        : { nom: v.origen in ORIGENS ? v.origen : 'inici' },
     )
+
+  /** La llista de cerca, neta: `escriu`, amb el teclat a punt; `comencaNou`, creant un element. */
+  const llista = (com, filtre = 'tot') => {
+    setCerca({ text: '', filtre })
+    setVista({ nom: 'llista', ...com })
+  }
+  const nomDelTipus = TIPUS.find((t) => t.id === tipus)?.pl
 
   const mirant = vista.nom === 'fitxa' && !vista.edita
 
@@ -103,6 +118,28 @@ export default function App() {
             </button>
             <Graf jo={jo} cami={cami} setCami={setCami} enObrir={obre} />
           </>
+        ) : vista.nom === 'llista' ? (
+          <>
+            <button className="discret" onClick={inici}>
+              ← Inici
+            </button>
+            <Llista
+              jo={jo}
+              cerca={cerca}
+              setCerca={setCerca}
+              escriu={vista.escriu}
+              comencaNou={vista.comencaNou}
+              enObrir={obre}
+              enCrear={(id) => setVista({ nom: 'fitxa', id, edita: true, enrere: [], origen: 'llista' })}
+            />
+          </>
+        ) : vista.nom === 'tipus' ? (
+          <>
+            <button className="discret" onClick={inici}>
+              ← Inici
+            </button>
+            <Tipus jo={jo} tipus={tipus} enObrir={obre} enNou={() => llista({ comencaNou: true }, tipus)} />
+          </>
         ) : vista.nom === 'pendents' ? (
           <>
             <button className="discret" onClick={inici}>
@@ -123,7 +160,7 @@ export default function App() {
           <>
             <div className="botons-fila navega">
               <button className="discret" onClick={enrere}>
-                ← {vista.enrere.length ? 'Enrere' : { pendents: 'Pendents', fotos: 'Fotos', graf: 'Graf' }[vista.origen] ?? 'Inici'}
+                ← {vista.enrere.length ? 'Enrere' : vista.origen === 'tipus' ? nomDelTipus : (ORIGENS[vista.origen] ?? 'Inici')}
               </button>
               {(vista.enrere.length > 0 || vista.origen !== 'inici') && (
                 <button className="discret" onClick={inici}>
@@ -139,14 +176,18 @@ export default function App() {
         ) : (
           <Inici
             jo={jo}
-            cerca={cerca}
-            setCerca={setCerca}
-            enObrir={obre}
-            enCrear={(id) => setVista({ nom: 'fitxa', id, edita: true, enrere: [], origen: 'inici' })}
-            enGraf={() => {
-              setCami([]) // des de l'Inici, sempre comença per la protagonista
-              setVista({ nom: 'graf' })
+            enCercar={() => llista({ escriu: true })}
+            enTipus={(t) => {
+              if (t === 'persona') {
+                setCami([]) // des de l'Inici, sempre comença per la protagonista
+                setVista({ nom: 'graf' })
+              } else {
+                setTipus(t)
+                setVista({ nom: 'tipus' })
+              }
             }}
+            enObrir={obre}
+            enNou={() => llista({ comencaNou: true })}
             enFotos={() => setVista({ nom: 'fotos' })}
             enPendents={() => setVista({ nom: 'pendents' })}
           />
