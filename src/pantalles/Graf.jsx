@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { carregaElements, carregaVincles } from '../api'
-import { dedueix } from '../familia'
+import { carregaGraf } from '../api'
+import { cercaAnell, relacionats } from '../cerca'
 import { anell, avanca, disposicio, llegeixPas, netejaCami, nomPas } from '../graf'
 import { TIPUS, nomGraf, nomTipus, ordena } from '../text'
+import Busca from './Busca'
 import { Mosaic, estilNode, useAmplada, useFotoGran } from './llenc'
 import Rodona from './Rodona'
 
@@ -14,9 +15,10 @@ const posTipus = (e) => TIPUS.findIndex((t) => t.u === nomTipus(e.tipus))
  * al centre; tocar el centre n'obre la vista. Si n'hi ha molts, van per grups (fills, amics, llocs…):
  * cada toc baixa un nivell. Cada relació surt sempre al mateix lloc (graf.js). S'obre amb la
  * protagonista, i s'hi torna pel camí de dalt, on sempre és la primera.
+ * En buscar, només queda el que hi té relació (cerca.js).
  * El camí viu a App perquè es conservi en tornar d'una fitxa.
  */
-export default function Graf({ jo, cami, setCami, enObrir }) {
+export default function Graf({ jo, cami, setCami, text, setText, enObrir, enCrear }) {
   const [dades, setDades] = useState(null) // { elements, vincles }
   const [error, setError] = useState(null)
   const llenc = useRef(null)
@@ -24,12 +26,12 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
   const dalt = useRef(null)
 
   useEffect(() => {
-    Promise.all([carregaElements(jo.id), carregaVincles(jo.id)])
-      .then(([tots, vincles]) => {
+    carregaGraf(jo.id)
+      .then(({ elements: tots, vincles }) => {
         const elements = tots
           .filter((e) => e.tipus === 'protagonista' || !e.atributs.no_graf)
           .sort((a, b) => esProta(b) - esProta(a) || posTipus(a) - posTipus(b) || ordena(a, b))
-        setDades({ elements, vincles: [...vincles, ...dedueix(vincles)] })
+        setDades({ elements, vincles })
       })
       .catch(setError)
   }, [jo.id])
@@ -58,19 +60,25 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
   if (!arrel) return <p className="ajuda">No s'ha trobat la protagonista d'aquest joO.</p>
 
   const { grup } = llegeixPas(pas)
-  const voltant = anell(pas, dades.elements, dades.vincles)
+  const cerca = relacionats(text, dades.elements, dades.vincles)
+  const { voltant, falten } = cercaAnell(anell(pas, dades.elements, dades.vincles), cerca, dades.elements, centre.id)
   const d = mida ? disposicio(mida, voltant) : null
-  const ves = (p) => setCami(avanca(passos, p))
+  const ves = (p) => {
+    // Un element nou al centre s'ha de veure amb tot el seu voltant; un grup encara és dins de la cerca
+    if (!llegeixPas(p).grup) setText('')
+    setCami(avanca(passos, p))
+  }
 
   // El centre i el voltant són la mateixa llista, en un ordre que no canvia: així cada
   // node es mou cap al seu lloc nou (transició CSS) en lloc de tornar-se a crear.
   const nodes = d && [
     ...voltant.map((v, i) => ({ ...v, ...d.llocs[i], mida: d.node })),
     { pas: centre.id, element: centre, ...d.centre, caixa: d.centre.mida + 12, esCentre: true },
-  ].sort((a, b) => dades.elements.indexOf(a.element) - dades.elements.indexOf(b.element))
+  ].filter((n) => !n.fora).sort((a, b) => dades.elements.indexOf(a.element) - dades.elements.indexOf(b.element))
 
   return (
     <div className={`graf${passos.length > 1 ? '' : ' inici'}`} ref={dalt}>
+      <Busca text={text} setText={setText} cerca={cerca} enCrear={enCrear} />
       <nav className="cami" aria-label="Camí" ref={molla}>
         {passos.map((p, i) => (
           <span key={p} className={i ? '' : 'arrel'}>
@@ -86,11 +94,11 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
       <div className="llenc" ref={llenc} style={d ? { height: d.alt } : undefined}>
         {d && (
           <>
-            {d.franja !== null && <div className="franja" style={{ top: d.franja }} />}
+            {d.franja !== null && voltant.some((v) => v.zona === 'franja' && !v.fora) && <div className="franja" style={{ top: d.franja }} />}
             <svg key={pas} className="linies" aria-hidden="true">
               {d.llocs.map(
                 (l, i) =>
-                  voltant[i].zona !== 'franja' && <line key={i} x1={d.centre.x} y1={d.centre.y} x2={l.x} y2={l.y} />,
+                  !voltant[i].fora && !['franja', 'trobats'].includes(voltant[i].zona) && <line key={i} x1={d.centre.x} y1={d.centre.y} x2={l.x} y2={l.y} />,
               )}
             </svg>
             {nodes.map((n) => (
@@ -120,7 +128,8 @@ export default function Graf({ jo, cami, setCami, enObrir }) {
           </>
         )}
       </div>
-      {voltant.length === 0 && <p className="ajuda">Encara no hi ha res connectat. Es connecta des de la fitxa.</p>}
+      {falten > 0 && <p className="ajuda">N'hi ha {falten} més. Escriu una mica més per trobar-los.</p>}
+      {voltant.length === 0 && !cerca && <p className="ajuda">Encara no hi ha res connectat. Es connecta des de la fitxa.</p>}
     </div>
   )
 }

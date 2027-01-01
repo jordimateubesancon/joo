@@ -1,7 +1,7 @@
 // Totes les lectures i escriptures a Supabase, en un sol lloc.
 import exifr from 'exifr/dist/lite.esm.mjs'
 import { supabase } from './supabase'
-import { deduitsDe, faltaProgenitor } from './familia'
+import { dedueix, deduitsDe, faltaProgenitor } from './familia'
 import { haSortit } from './fotos'
 import { ROLS, esPersona, vincleDeRol } from './relacions'
 import { VINCLE_SENSE_PARAULA, tipusVincle } from './text'
@@ -165,6 +165,12 @@ export async function carregaVincles(joId) {
       .neq('tipus', 'mostra')
       .eq('amagat', false),
   )
+}
+
+/** Tot el que cal per mirar el graf i buscar-hi: els elements i els vincles, dits i deduïts. */
+export async function carregaGraf(joId) {
+  const [elements, vincles] = await Promise.all([carregaElements(joId), carregaVincles(joId)])
+  return { elements, vincles: [...vincles, ...dedueix(vincles)] }
 }
 
 /** Els vincles de família del joO: els que s'han dit, no els que se'n dedueixen. */

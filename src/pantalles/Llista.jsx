@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { carregaElements, creaElement } from '../api'
-import { TIPUS, nFotos, nomTipus, normalitza, ordena } from '../text'
-
-// Compara sense espais: "cal arnau" troba "Ca l'Arnau".
-const compacte = (t) => normalitza(t).replace(/ /g, '')
+import { esDiu } from '../cerca'
+import { TIPUS, nFotos, nomTipus, ordena } from '../text'
 
 /** Filtre "Persones" inclou la protagonista. */
 function delFiltre(e, filtre) {
@@ -13,10 +11,10 @@ function delFiltre(e, filtre) {
 }
 
 /**
- * Llista: cercador, filtres i tots els elements. S'hi arriba pel cercador de l'Inici.
+ * Llista: cercador, filtres i tots els elements. S'hi arriba per «Tot», a l'Inici.
  * La cerca i el filtre viuen a App perquè es conservin en tornar d'una fitxa.
  */
-export default function Llista({ jo, cerca, setCerca, escriu, comencaNou, enObrir, enCrear }) {
+export default function Llista({ jo, cerca, setCerca, comencaNou, enObrir, enCrear }) {
   const [elements, setElements] = useState(null)
   const [error, setError] = useState(null)
   const { text, filtre } = cerca
@@ -30,10 +28,9 @@ export default function Llista({ jo, cerca, setCerca, escriu, comencaNou, enObri
 
   const visibles = useMemo(() => {
     if (!elements) return []
-    const q = compacte(text)
     return elements
       .filter((e) => delFiltre(e, filtre))
-      .filter((e) => !q || compacte(e.nom).includes(q) || compacte(e.atributs.com_lanomena).includes(q))
+      .filter((e) => esDiu(e, text))
       .sort(ordena)
   }, [elements, text, filtre])
 
@@ -65,7 +62,6 @@ export default function Llista({ jo, cerca, setCerca, escriu, comencaNou, enObri
       <div className="cercador">
         <input
           type="search"
-          autoFocus={escriu}
           placeholder="Busca…"
           aria-label="Busca"
           value={text}
