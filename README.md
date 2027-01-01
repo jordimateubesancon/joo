@@ -5,7 +5,8 @@ La protagonista mai la fa servir sola: és una excusa per passar una estona junt
 
 **Estat: prototip 2 · àlbum navegable** — joO acompanya la conversa amb tres gestos: buscar, navegar i anotar.
 
-- Inici: cercador (sense accents), filtres per tipus i llista d'elements (persones, etapes, llocs, fets, sabers).
+- Inici: la protagonista al centre i, al voltant, què hi ha a joO (persones, animals, etapes, llocs, moments i sabers), amb fotos i quants n'hi ha. «Persones» obre el graf; la resta, els seus elements amb la foto gran.
+- Cerca: cercador (sense accents), filtres per tipus i llista de tots els elements. Si no hi és, es crea al moment.
 - Graf (amb el nom que hi posa ella; cada relació sempre al mateix lloc: pares a dalt, fills a baix, germans a l'esquerra, parella a la dreta, la resta en una franja): la protagonista al centre i els seus connectats al voltant; tocar-ne un el porta al centre. Si n'hi ha molts, van per grups: les persones, per la relació (fills, néts, amics…). Una casella a la fitxa treu un element del graf.
 - Fitxa: dades (nom, tipus, com l'anomena ella, quan, la recepta…) amb «Edita» al costat del nom (i eliminar l'element), fotos a pantalla completa (triar la principal o treure'n: es queden a Fotos), on, connectats, notes i pendents.
 - Connectats: connectar elements sense escriure cap nota, canviar la paraula del vincle o treure'l. Entre persones es tria la relació (mare, fill, iaia, parella…) i des de l'altre costat es llegeix la inversa. Els germans, els avis i els néts es dedueixen dels pares.
@@ -70,7 +71,8 @@ src/fotos.js                             regles de Fotos: filtres i què es pot 
 src/familia.js                           el que es dedueix de pares i parelles (germans, avis, néts), sense desar-ho
 src/relacions.js                         relacions entre persones i com es llegeix un vincle des de cada costat
 src/graf.js                              càlculs de la vista graf (qui surt al voltant i on)
-src/pantalles/                           Entrar · Inici · Graf · Fitxa · Connectats · Anota · Fotos · Pendents · Visor · TriaElement
+src/inici.js                             què surt a l'Inici: els sis tipus i quants n'hi ha
+src/pantalles/                           Entrar · Inici · Llista · Tipus · Graf · Fitxa · Connectats · Anota · Fotos · Pendents · Visor · TriaElement
 ```
 
 Principis: l'opció més simple (el que és complex porta la justificació al costat) i els records no s'esborren (com a màxim, s'amaguen). Només es pot eliminar una foto que no hagi sortit mai a cap element o que ja estigui amagada.

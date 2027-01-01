@@ -30,7 +30,7 @@ Va primer: la història 1 no pot existir sense aquestes proteccions.
 - [X] T011 [P] Actualitzar `README.md`
 - [X] T012 Passar `npm test`, `npm run test:bd` i `npm run build`; comprovar el bloqueig amb dues sessions alhora i que no hi ha dades reals a `src/`, `tests/` ni `specs/`
 - [X] T013 Prova al navegador: `specs/003-eliminar-amagades/quickstart.md`
-- [ ] T014 Quan en Jordi ho demani: commit, push, pull request i, al projecte real, `supabase/migrations/0007_eliminar_amagades.sql`
+- [X] T014 Quan en Jordi ho demani: commit, push, pull request i, al projecte real, `supabase/migrations/0007_eliminar_amagades.sql`
 
 ## Dependencies
 
