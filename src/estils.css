@@ -91,6 +91,10 @@ button.perill { background: #a3261b; border-color: #a3261b; color: #fff; }
 .capcalera .marca { padding-left: 0; color: var(--text); }
 .cercador { position: sticky; top: 0; z-index: 1; background: var(--fons); padding: 0.5em 0; }
 .cercador input[type='search'] { font-size: 1.3rem; padding: 0.7em 0.8em; border-radius: 12px; }
+.camp-cerca { position: relative; }
+.cercador .camp-cerca input { padding-right: 56px; }
+.camp-cerca input::-webkit-search-cancel-button { display: none; }
+.camp-cerca button { position: absolute; top: 0; right: 4px; bottom: 0; width: 48px; padding: 0; font-size: 1.3rem; }
 .filtres { display: flex; gap: 0.4em; overflow-x: auto; padding: 0.6em 0 0.2em; scrollbar-width: none; }
 .filtres button { flex: none; min-height: 40px; padding: 0.3em 0.9em; border-radius: 20px; }
 .llista > .botons-fila { margin: 0.6em 0 1em; }

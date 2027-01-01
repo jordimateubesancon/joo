@@ -105,3 +105,11 @@ test('FR-002 i FR-007 · les tres pantalles tenen el cercador, i des d\'allà es
   expect(busca).toContain("Crea'l")
   expect(busca).toContain('enCrear(text)')
 })
+
+test('005 FR-010 · el cercador té una «x» que esborra el text, només quan n\'hi ha', () => {
+  const camp = codi('pantalles/CampCerca.jsx')
+  expect(camp).toContain('{text && (')
+  expect(camp).toContain("setText('')")
+  expect(camp).toContain('aria-label="Esborra la cerca"')
+  for (const p of ['Busca', 'Llista']) expect(codi(`pantalles/${p}.jsx`)).toContain('<CampCerca ')
+})
