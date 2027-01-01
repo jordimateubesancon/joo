@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { carregaElements, creaElement } from '../api'
 import { esDiu } from '../cerca'
 import { TIPUS, nFotos, nomTipus, ordena } from '../text'
+import CampCerca from './CampCerca'
 
 /** Filtre "Persones" inclou la protagonista. */
 function delFiltre(e, filtre) {
@@ -60,14 +61,7 @@ export default function Llista({ jo, cerca, setCerca, comencaNou, enObrir, enCre
   return (
     <div className="llista">
       <div className="cercador">
-        <input
-          type="search"
-          placeholder="Busca…"
-          aria-label="Busca"
-          value={text}
-          onChange={(e) => setCerca({ ...cerca, text: e.target.value })}
-          autoComplete="off"
-        />
+        <CampCerca text={text} setText={(t) => setCerca({ ...cerca, text: t })} />
         <div className="filtres" role="group" aria-label="Filtres">
           {[{ id: 'tot', pl: 'Tot' }, ...TIPUS].map((t) => (
             <button

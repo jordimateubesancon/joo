@@ -65,6 +65,7 @@ Els sis tipus envolten la protagonista, repartits en cercle.
 - **FR-007**: Si cap element porta aquell nom, joO HA D'oferir crear-lo amb el nom posat.
 - **FR-008**: La llista de tots els elements HA DE continuar accessible des de l'Inici, a «Tot».
 - **FR-009**: El graf de persones, sense cerca, NO HA DE canviar.
+- **FR-010**: Amb text, el cercador HA DE tenir un botó «x» que l'esborri d'un toc.
 
 ## Success Criteria *(mandatory)*
 
