@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { afegeixAElement, amaga, carregaFotos, eliminaFotos, mostra, pujaFotos } from '../api'
-import { accions, ambFiltre, AVIS_AMAGAR, eliminaAmbConfirmacio, INICI, perFiltre } from '../fotos'
+import { accions, ambFiltre, AVIS_AMAGAR, eliminaAmbConfirmacio, esRebuig, INICI, perFiltre } from '../fotos'
 import { diaFoto } from '../text'
+import AvisEliminacio from './AvisEliminacio'
 import FiltresFotos from './FiltresFotos'
 import TriaElement from './TriaElement'
 import Visor from './Visor'
@@ -15,9 +16,9 @@ const BUIT = {
 /**
  * Pujar moltes fotos de cop i, després, dir de què són (com en un àlbum: no cal fer-ho en pujar-les).
  * Tocar fotos les tria; amb les triades: "Són de…", eliminar (si no han sortit mai enlloc) o amagar.
- * Les amagades són al seu filtre, i només es poden tornar a mostrar.
+ * Les amagades són al seu filtre, i es poden tornar a mostrar o eliminar per sempre.
  */
-export default function Fotos({ jo, enObrir }) {
+export default function Fotos({ jo, enObrir, eliminacio, setEliminacio }) {
   const [fotos, setFotos] = useState(null)
   const [{ filtre, triades }, setEstat] = useState(INICI) // filtre: 'sense' (sense element) | 'totes' | 'amagades'
   const [triantElement, setTriantElement] = useState(false)
@@ -63,12 +64,26 @@ export default function Fotos({ jo, enObrir }) {
     }
   }
 
-  async function elimina() {
+  const elimina = () =>
+    eliminaAmbConfirmacio(fotos.filter((f) => triades.includes(f.id)), (pregunta) => confirm(pregunta), eliminaJa)
+
+  /** Elimina i, si es talla a mitges, ho deixa apuntat per tornar-ho a provar. */
+  async function eliminaJa(llista) {
+    setTriades([])
+    setMissatge(null)
+    setEliminacio({ fotos: llista, enCurs: true })
     try {
-      if (!(await eliminaAmbConfirmacio(triades, (pregunta) => confirm(pregunta), eliminaFotos))) return
-      setTriades([])
+      await eliminaFotos(llista)
+      setEliminacio(null)
     } catch (err) {
-      setError(err)
+      console.error(err)
+      if (!esRebuig(err)) {
+        // No es torna a carregar: sense connexió fallaria. De la llista surten, perquè ja les diu l'avís
+        setFotos((fs) => fs && fs.filter((f) => !llista.some((x) => x.id === f.id)))
+        return setEliminacio({ fotos: llista, enCurs: false })
+      }
+      setEliminacio(null)
+      setMissatge({ text: 'No s\'ha eliminat cap foto: alguna s\'ha tornat a mostrar o ja surt en un element.' })
     }
     carrega()
   }
@@ -94,12 +109,21 @@ export default function Fotos({ jo, enObrir }) {
     carrega()
   }
 
-  if (error) return <p className="error">{error.message}</p>
+  const avis = <AvisEliminacio eliminacio={eliminacio} enTornar={() => eliminaJa(eliminacio.fotos)} />
+
+  if (error)
+    return (
+      <>
+        {avis}
+        <p className="error">{error.message}</p>
+      </>
+    )
   if (!fotos) return <p className="ajuda">…</p>
 
   const grups = perFiltre(fotos)
   const visibles = grups[filtre]
   const pot = accions(filtre, fotos, triades)
+  const ocupat = !!eliminacio // d'una en una: abans cal acabar la que hi ha
 
   return (
     <div className="fotos">
@@ -120,12 +144,16 @@ export default function Fotos({ jo, enObrir }) {
 
       <FiltresFotos grups={grups} filtre={filtre} enTriar={canviaFiltre} />
 
+      {avis}
+
       {missatge && (
         <p className="avis">
           {missatge.text}{' '}
-          <button className="discret" onClick={() => enObrir(missatge.element.id)}>
-            Obre la fitxa
-          </button>
+          {missatge.element && (
+            <button className="discret" onClick={() => enObrir(missatge.element.id)}>
+              Obre la fitxa
+            </button>
+          )}
         </p>
       )}
 
@@ -142,7 +170,7 @@ export default function Fotos({ jo, enObrir }) {
                 </button>
               )}
               {pot.includes('elimina') && (
-                <button className="perill" onClick={elimina}>
+                <button className="perill" onClick={elimina} disabled={ocupat}>
                   Elimina
                 </button>
               )}
@@ -150,6 +178,11 @@ export default function Fotos({ jo, enObrir }) {
               {pot.includes('mostra') && (
                 <button className="principal" onClick={mostraTriades}>
                   {triades.length === 1 ? 'Torna-la a mostrar' : `Torna-les a mostrar (${triades.length})`}
+                </button>
+              )}
+              {pot.includes('eliminaSempre') && (
+                <button className="perill" onClick={elimina} disabled={ocupat}>
+                  Elimina per sempre
                 </button>
               )}
               <button className="discret" onClick={() => setTriades([])}>

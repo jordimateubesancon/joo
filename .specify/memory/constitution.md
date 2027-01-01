@@ -34,7 +34,15 @@ vistes compartides, ni tan sols en un avís o un missatge d'error.
 Treure un record (element, nota, vincle o foto) HA DE voler dir amagar-lo: les dades es conserven i
 es poden recuperar, encara que sigui des de la base de dades. Cap migració pot destruir records.
 
-Única excepció: una foto pujada per error que no hagi sortit mai a cap element es pot eliminar.
+Única excepció, les fotos. Se'n pot eliminar una:
+
+- que no hagi sortit mai a cap element, perquè és una pujada per error; o
+- que ja estigui amagada: primer s'amaga i després, en un altre pas, s'elimina.
+
+Eliminar-la HA DE demanar sempre una confirmació que avisi que no es podrà recuperar.
+
+Per què: una foto assignada per error, o que algú demana que no hi sigui, s'ha de poder treure de
+debò. Els dos passos eviten perdre un record amb un sol gest.
 
 ### VII. Tests obligatoris
 Cada requisit HA DE tenir com a mínim un test. El test s'escriu abans que el codi i s'ha de veure
@@ -83,4 +91,4 @@ pla o una tasca hi xoca, es canvia l'especificació, el pla o la tasca, o bé s'
   sense justificar atura el canvi. Els principis II, V, VI, VIII i IX no admeten més excepcions que
   les escrites aquí.
 
-**Versió**: 1.0.0 | **Ratificada**: 2026-12-30 | **Última esmena**: 2026-12-30
+**Versió**: 2.0.0 | **Ratificada**: 2026-12-30 | **Última esmena**: 2027-01-01

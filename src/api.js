@@ -511,15 +511,18 @@ export async function afegeixAElement(joId, fotoIds, nodeId) {
 }
 
 /**
- * Elimina fotos pujades per error. Només funciona amb fotos que no han sortit mai a cap element
- * (ho comprova la base de dades, 0006). Primer les files, després els fitxers del bucket.
+ * Elimina fotos per sempre: les dades i, després, els fitxers. Només funciona amb les amagades i les
+ * que no han sortit mai a cap element (ho comprova la base de dades, 0007). Si no ha pogut acabar,
+ * dona error; es pot repetir sense por, encara que les dades ja no hi siguin.
  */
-export async function eliminaFotos(ids) {
-  const rutes = comprova(await supabase.rpc('elimina_fotos', { ids }))
-  if (rutes?.length) {
-    const { error } = await supabase.storage.from(BUCKET).remove(rutes)
-    if (error) console.error('Les fotos s\'han eliminat, però no tots els fitxers', error)
-  }
+export async function eliminaFotos(fotos) {
+  comprova(await supabase.rpc('elimina_fotos', { ids: fotos.map((f) => f.id) }))
+  const rutes = fotos.flatMap((f) => [f.ruta, f.miniatura]).filter(Boolean)
+  const bucket = supabase.storage.from(BUCKET)
+  comprova(await bucket.remove(rutes))
+  // Storage no sempre dona error quan no esborra: es mira si encara hi són
+  const queden = comprova(await bucket.createSignedUrls(rutes, 60)).filter((s) => s.signedUrl)
+  if (queden.length) throw new Error('Alguna imatge encara existeix')
 }
 
 /** Torna a mostrar fotos amagades. Surten on sortien: amagar-les no en va tocar els vincles. */
