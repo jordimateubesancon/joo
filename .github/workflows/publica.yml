@@ -32,6 +32,9 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+          # Opcionals: sense, es fan servir els serveis d'OpenStreetMap
+          VITE_MAPA_URL: ${{ vars.MAPA_URL }}
+          VITE_CERCA_URL: ${{ vars.CERCA_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

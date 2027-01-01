@@ -16,6 +16,9 @@ import { TIPUS } from './text'
 // Pantalles on es torna des d'un element, amb el nom que surt al botó (el del tipus, si és un tipus)
 const ORIGENS = { pendents: 'Pendents', fotos: 'Fotos', graf: 'Graf', llista: 'Tot', tipus: null }
 
+// Com es miren els llocs en entrar-hi des de l'Inici
+const LLOCS_EN_FOTOS = { mode: 'fotos', zona: null }
+
 // Navegació mínima per estat (sense router): inici → element → element connectat → …
 // `edita`: l'element s'està editant (Fitxa) i no només mirant (Vista)
 export default function App() {
@@ -31,6 +34,8 @@ export default function App() {
   const [cami, setCami] = useState([])
   // El tipus que s'està mirant, també
   const [tipus, setTipus] = useState(null)
+  // Si els llocs es miren en fotos o al mapa, i quina zona, també
+  const [mapa, setMapa] = useState(LLOCS_EN_FOTOS)
   // Fotos que s'estan eliminant o no s'han acabat d'eliminar: aquí, perquè canviar de pantalla no ho perdi
   const [eliminacio, setEliminacio] = useState(null)
 
@@ -150,6 +155,8 @@ export default function App() {
               tipus={tipus}
               text={text}
               setText={setText}
+              mapa={mapa}
+              setMapa={setMapa}
               enObrir={obre}
               enNou={(nom) => crea(nom, tipus)}
             />
@@ -197,6 +204,7 @@ export default function App() {
                 setCami([]) // des de l'Inici, sempre comença per la protagonista
                 setVista({ nom: 'graf' })
               } else {
+                setMapa(LLOCS_EN_FOTOS)
                 setTipus(t)
                 setVista({ nom: 'tipus' })
               }

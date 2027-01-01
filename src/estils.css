@@ -331,3 +331,31 @@ button.node {
   .vista h1 { font-size: 2.3rem; }
   .v-barra { margin: 0; padding-inline: 0; }
 }
+
+/* Mapa dels llocs. Leaflet fa servir z-index fins a 1000: `isolation` els tanca a dins */
+.mapa-marc { position: relative; }
+.mapa { isolation: isolate; height: clamp(260px, calc(100dvh - 400px), 560px); border: 1px solid var(--vora); border-radius: 14px; }
+/* El CSS de Leaflet arriba després que aquest: cal més pes */
+.mapa.leaflet-container { font: inherit; }
+.de-tipus .filtres { padding: 0 0 0.8em; }
+.de-tipus .filtres + .mapa-marc { margin-bottom: 1em; }
+.mapa.leaflet-container .leaflet-bar a { width: 48px; height: 48px; line-height: 48px; font-size: 1.5rem; color: var(--text); }
+.mapa .leaflet-control-attribution { font-size: 12px; }
+.al-mapa > div { position: relative; display: flex; flex-direction: column; align-items: center; }
+.al-mapa .rodona { width: 64px; height: 64px; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45); }
+/* Leaflet treu la mida a les imatges: sense això, només se'n veuria una cantonada */
+.mapa.leaflet-container .al-mapa .rodona img { width: 100%; height: 100%; }
+.al-mapa .nom { max-width: 90px; margin-top: 2px; padding: 0 4px; border-radius: 6px; background: var(--fons);
+  font-size: 15px; font-weight: 600; line-height: 1.15; text-align: center; overflow: hidden; overflow-wrap: break-word;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.al-mapa .quants { position: absolute; top: -4px; right: 6px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px;
+  background: var(--accent); color: #fff; font-size: 15px; line-height: 26px; text-align: center; }
+.mapa-tria { position: absolute; left: 8px; right: 8px; bottom: 28px; max-height: 70%; overflow-y: auto; display: grid; gap: 6px;
+  padding: 8px; border-radius: 14px; background: var(--fons); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
+.mapa-tria button { display: flex; align-items: center; gap: 0.7em; text-align: left; font-weight: 600; }
+.mapa-tria .rodona { width: 56px; height: 56px; }
+.mapa-accions { margin-top: 0.6em; }
+.mapa-cerca .botons-fila { flex-wrap: nowrap; }
+.mapa-cerca input { flex: 1; min-width: 0; }
+.mapa-cerca ul { list-style: none; margin: 0.5em 0 0; padding: 0; display: grid; gap: 0.3em; }
+.mapa-cerca li button { width: 100%; text-align: left; }
